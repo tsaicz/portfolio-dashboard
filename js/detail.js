@@ -6,7 +6,7 @@ import { projectDetail, projectHistory } from './project.js';
 import { renderNotifications } from './shell-view.js';
 import * as view from './detail-view.js';
 
-startPage('project.html', ({ data, extras, scope, today, shift, nameOf, user }) => {
+startPage('project.html', ({ data, extras, scope, today, shift, imported, nameOf, user }) => {
   const detail = projectDetail(scope, params().id, today);
   $('detail').hidden = !detail;
   $('missing').hidden = Boolean(detail);
@@ -24,7 +24,9 @@ startPage('project.html', ({ data, extras, scope, today, shift, nameOf, user }) 
   $('intro').innerHTML = view.renderIntro(detail, departmentName);
   $('why').innerHTML = view.renderWhy(project);
   $('health').innerHTML = view.renderHealth(project);
-  $('history').innerHTML = view.renderHistory(projectHistory(data, extras.logs, project.id, from, today));
+  // 匯入的檔案沒有過去的預算與回報，還原出來的燈號會失真
+  $('history-section').hidden = imported;
+  if (!imported) $('history').innerHTML = view.renderHistory(projectHistory(data, extras.logs, project.id, from, today));
   $('tasks').innerHTML = view.renderTasks(project, today, user);
   $('issues').innerHTML = view.renderIssues(detail.issues, today, nameOf, departmentName);
   $('risks').innerHTML = view.renderRisks(detail.risks, today, nameOf);

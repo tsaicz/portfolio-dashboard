@@ -10,6 +10,7 @@ export const projectLink = (id, name, user) => `<a href="${esc(projectUrl(id, us
 
 export function renderKpis(now, past) {
   const compare = (key) => {
+    if (!past) return '';
     const diff = now[key] - past[key];
     if (!diff) return '和 7 天前相同';
     return `比 7 天前${diff > 0 ? '多' : '少'} ${Math.abs(diff)} 個`;
@@ -88,7 +89,8 @@ export function renderDue({ overdue, soon, milestones }, today, nameOf, config) 
   );
 }
 
-export function renderBudget(scope, b) {
+// detail：是否列出每個專案
+export function renderBudget(scope, b, detail = true) {
   if (!scope.canSeeBudget) return '<p class="muted">專案成員看不到金額。</p>';
   if (!b.rows.length) return '<p class="muted">還沒有專案填寫預算。</p>';
   const share = b.budget > 0 ? `（${b.variance > 0 ? '+' : ''}${percent(b.variance / b.budget)}）` : '';
@@ -101,7 +103,11 @@ export function renderBudget(scope, b) {
       ${figure('預算差異', `<span class="${cls(b.variance)}">${signedMoney(b.variance)}${share}</span>`)}
     </dl>
     ${b.missing.length ? `<p class="muted">不含還沒填預算的：${b.missing.map(esc).join('、')}</p>` : ''}
-    <div class="scroll" tabindex="0" role="region" aria-label="各專案預算"><table class="budget">
+    ${detail ? budgetTable(b, cls) : ''}`;
+}
+
+function budgetTable(b, cls) {
+  return `<div class="scroll" tabindex="0" role="region" aria-label="各專案預算"><table class="budget">
       <thead><tr><th scope="col">專案</th><th scope="col">預算</th><th scope="col">已支出</th><th scope="col">預估</th><th scope="col">差異</th></tr></thead>
       <tbody>${b.rows
         .map((r) => `<tr><th scope="row">${esc(r.name)}</th><td>${money(r.budget)}</td><td>${r.spent === null ? '未填' : money(r.spent)}</td><td>${money(r.forecast)}</td><td class="${cls(r.variance)}">${signedMoney(r.variance)}</td></tr>`)
@@ -184,7 +190,7 @@ export function renderCross(issues, today, nameOf, departmentName, user, empty =
   );
 }
 
-export function renderChase({ stale, conflict, missing, overloaded }, nameOf, user) {
+export function renderChase({ stale, conflict, missing, overloaded, hasLoads = true }, nameOf, user) {
   const ask = (name) => `<span>${muted('找')} ${esc(name || '未填')}</span>`;
   const project = (p, text) => `<strong>${projectLink(p.id, p.name, user)}</strong><span>${text}</span>${ask(p.manager)}`;
   const card = (title, unit, rows, empty) =>
@@ -194,6 +200,6 @@ export function renderChase({ stale, conflict, missing, overloaded }, nameOf, us
     card('回報與燈號矛盾', '個', conflict.map((p) => project(p, `回報「${esc(p.reportedStatus)}」，系統是${p.light}燈`)), '回報與燈號一致。'),
     card('資料沒填', '個', missing.map((p) => project(p, `缺${p.missing.map(esc).join('、')}`)), '重要資料都有填。'),
     card('工作量超過 100%', '人', overloaded.map((o) => `<strong>${esc(nameOf(o.userId))} ${percent(o.total)}</strong>
-      <span>${o.parts.map((x) => `${esc(x.name ?? '其他專案')} ${percent(x.ratio)}`).join('、')}</span>${ask(nameOf(o.headId))}`), '沒有人超過 100%。'),
+      <span>${o.parts.map((x) => `${esc(x.name ?? '其他專案')} ${percent(x.ratio)}`).join('、')}</span>${ask(nameOf(o.headId))}`), hasLoads ? '沒有人超過 100%。' : '沒有人力資料，無法判斷。'),
   ].join('');
 }

@@ -39,7 +39,25 @@ export function parseCsv(text) {
   const columns = header ? header.cells.map((c) => c.trim()) : [];
   const rows = body.map(({ line: at, cells: values }) => ({
     line: at,
-    values: Object.fromEntries(columns.map((c, i) => [c, (values[i] ?? '').trim()])),
+    values: Object.fromEntries(columns.map((c, i) => [c, unguard((values[i] ?? '').trim())])),
   }));
-  return { columns, rows };
+  // 內容比欄位多的列，通常是文字裡的逗號沒有加引號
+  const overflow = body
+    .filter((r) => r.cells.slice(columns.length).some((c) => c.trim() !== ''))
+    .map((r) => r.line);
+  return { columns, rows, overflow };
+}
+
+// 試算表會把 =、+、-、@ 開頭的文字當成公式執行，匯出時前面加上單引號；讀取時再拿掉
+const guard = (text) => (/^[=+\-@\t]/.test(text) ? `'${text}` : text);
+const unguard = (text) => (/^'[=+\-@\t]/.test(text) ? text.slice(1) : text);
+
+// rows 是二維陣列。數字原樣輸出，null 是空白。開頭標記讓 Excel 能正確顯示中文
+export function toCsv(columns, rows) {
+  const cell = (value) => {
+    if (value === null || value === undefined) return '';
+    const text = typeof value === 'number' ? String(value) : guard(String(value));
+    return /[",\r\n]/.test(text) ? `"${text.replaceAll('"', '""')}"` : text;
+  };
+  return `\uFEFF${[columns, ...rows].map((r) => r.map(cell).join(',')).join('\r\n')}\r\n`;
 }

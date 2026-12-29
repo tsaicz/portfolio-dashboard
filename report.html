@@ -1,0 +1,34 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="dark">
+  <meta name="theme-color" content="#0a0f1c">
+  <meta name="description" content="一眼看出哪些專案快出事、為什麼、該先處理哪一個。示範資料全為虛構。">
+  <title>週報｜專案組合儀表板</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="css/style.css">
+  <script type="module" src="js/report-page.js"></script>
+</head>
+<body>
+  <header id="top" class="top"></header>
+  <main>
+    <h1>週報</h1>
+    <p class="demo">展示用網站，公司、人名與資料全為虛構。切換視角只是示範各角色會看到什麼，不是真正的權限管制。</p>
+    <p id="loading" role="status">載入中。如果一直停在這裡，請用網址開啟，不要直接點兩下檔案。</p>
+    <div id="content" hidden>
+      <div class="actions">
+        <button id="print" type="button" class="primary">列印或存成 PDF</button>
+        <button id="copy" type="button">複製文字</button>
+        <p id="copied" class="muted" role="status"></p>
+      </div>
+      <textarea id="plain" class="plain-text" aria-label="週報文字" readonly hidden></textarea>
+      <article class="paper">
+        <div id="report"></div>
+        <p id="source" class="muted r-source"></p>
+      </article>
+    </div>
+  </main>
+</body>
+</html>

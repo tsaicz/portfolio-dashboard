@@ -10,7 +10,7 @@ import { MILESTONE } from './rules.js';
 
 const LOAD_SCALE = 1.5; // 橫條滿格代表 150%
 
-function loadBar(total) {
+export function loadBar(total) {
   const level = total >= CONFIG.resourceRed ? 'red' : total > CONFIG.resourceYellow ? 'yellow' : '';
   return `<span class="load-bar" aria-hidden="true"><span class="gap-fill ${level}" style="width:${(Math.min(total, LOAD_SCALE) / LOAD_SCALE) * 100}%"></span><span class="load-full" style="left:${100 / LOAD_SCALE}%"></span></span>`;
 }

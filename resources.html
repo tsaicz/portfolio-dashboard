@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="dark">
+  <meta name="theme-color" content="#0a0f1c">
+  <meta name="description" content="一眼看出哪些專案快出事、為什麼、該先處理哪一個。示範資料全為虛構。">
+  <title>人力與預算｜專案組合儀表板</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="css/style.css">
+  <script type="module" src="js/resources-page.js"></script>
+</head>
+<body>
+  <header id="top" class="top"></header>
+  <main>
+    <h1>人力與預算</h1>
+    <p class="demo">展示用網站，公司、人名與資料全為虛構。切換視角只是示範各角色會看到什麼，不是真正的權限管制。</p>
+    <p id="loading" role="status">載入中。如果一直停在這裡，請用網址開啟，不要直接點兩下檔案。</p>
+    <div id="content" hidden>
+      <section aria-labelledby="people-title">
+        <h2 id="people-title">人力</h2>
+        <p id="load-note" class="muted"></p>
+        <div id="has-people">
+          <ul id="load-summary" class="kpis four-tiles"></ul>
+          <div id="department-loads" class="card pad gap-top">
+            <h3>各部門今天的平均工作量</h3>
+            <p class="muted">直線代表 100%。平均正常，不代表每個人都正常。</p>
+            <ul id="department-rows"></ul>
+          </div>
+          <div id="department-filter" class="filters"><label for="department">部門</label><select id="department"></select></div>
+          <div class="scroll card" tabindex="0" role="region" aria-label="未來 8 週的工作量">
+            <table class="heatmap"><caption class="sr-only">每個人今天與之後七週的工作量</caption><thead id="load-head"></thead><tbody id="load-rows"></tbody></table>
+          </div>
+        </div>
+        <p id="no-people" class="card empty" hidden>沒有人力分配的資料。</p>
+      </section>
+      <section aria-labelledby="budget-title">
+        <h2 id="budget-title">預算</h2>
+        <div id="money" class="card pad"></div>
+        <ul id="budget-key" class="key muted gap-top">
+          <li><span class="g-key actual"></span>實際支出</li><li><span class="g-key plan"></span>預估完工</li><li><span class="g-key today"></span>核定預算</li>
+          <li>「花了多少」和「進度」只供對照，不影響燈號。</li>
+        </ul>
+        <table id="budget-table" class="projects" role="table" aria-label="各專案預算">
+          <thead role="rowgroup"><tr role="row">
+              <th role="columnheader" scope="col">專案</th>
+              <th role="columnheader" scope="col">支出與預估</th>
+              <th role="columnheader" scope="col">核定預算</th>
+              <th role="columnheader" scope="col">實際支出</th>
+              <th role="columnheader" scope="col">剩餘預算</th>
+              <th role="columnheader" scope="col">預估完工</th>
+              <th role="columnheader" scope="col">預算差異</th>
+          </tr></thead>
+          <tbody id="budget-rows" role="rowgroup"></tbody>
+        </table>
+      </section>
+    </div>
+  </main>
+</body>
+</html>

@@ -10,6 +10,9 @@ export const PAGES = [
   ['projects.html', '專案目錄'],
   ['timeline.html', '時程'],
   ['tracking.html', '風險與問題'],
+  ['resources.html', '人力與預算'],
+  ['report.html', '週報'],
+  ['data.html', '匯入與匯出'],
 ];
 
 export function renderNav(current, user) {
@@ -31,7 +34,9 @@ export function renderHeader() {
           <ul id="notices" class="card"></ul>
         </details>
       </div>
-    </div>`;
+    </div>
+    <div id="banner" class="banner" hidden><p>目前顯示你匯入的資料，只留在這個瀏覽器分頁，關掉分頁就會清除。</p>
+      <button id="leave" type="button">換回示範資料</button></div>`;
 }
 
 export function renderUserOptions(users) {

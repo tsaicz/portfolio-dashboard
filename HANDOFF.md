@@ -15,7 +15,10 @@
 - 首頁依角色換版面，設定在 js/layouts.js。高階主管：3 件事、等待決定、高風險、預算、里程碑。PMO：該追的事、跨部門問題、到期、健康度、清單。兩者能查的資料範圍相同。部門主管：部門人力、等部門處理的問題。專案經理：自己的專案、要更新的事、互相等待。專案成員：自己的工作、工作量、要處理的問題。後三種的內容在 js/roles.js，畫面在 js/roles-view.js
 - 已完成（V2 Phase 5）：時程 timeline.html（甘特圖，計算在 js/timeline.js、畫面在 js/timeline-view.js），只供查看，跨專案等待用文字列出，不畫連線。風險、問題與決策 tracking.html（內容在 js/tracking.js、畫面在 js/tracking-view.js），還沒結案卻缺負責人或期限會標出
 - 處理部門：問題用登記的處理部門，風險與決策用負責人所屬的部門
-- 下一步：V2 Phase 6 資源與報表（工作負載、預算分析、週報、匯入與匯出）。每個階段完成後先給使用者看過再繼續
+- 已完成（V2 Phase 6）：人力與預算 resources.html（計算在 js/resources.js）、週報 report.html（內容在 js/report.js，網頁、列印與純文字共用同一份結果，並沿用首頁的計算）、匯入與匯出 data.html（檢查規則在 js/import.js，匯出在 js/export.js）
+- 匯入：projects、wbs、weekly_progress、risks 四個 CSV 必填，data/v2 的檔案可省略，沒有使用者檔時只有一個看全部的視角。資料放在瀏覽器的 sessionStorage，關掉分頁就清除。匯入的資料沒有過去紀錄，所以不顯示燈號變化與上週比較
+- 完整資料只有高階主管與 PMO 視角可以下載；總表與追蹤清單依視角篩選
+- 下一步：V2 Phase 7 跨裝置測試與上線（GitHub Pages、作品說明）。上線前要先問使用者帳號、網站名稱、提交名稱，並取得公開的同意
 - 版本紀錄（git）只在本機：main 是 V2 改版前的可用版本，v2 是目前進度。提交用的是代用名稱，上傳前要先問使用者想用的名稱
 - 尚未開始：GitHub 儲存庫、Google 登入
 

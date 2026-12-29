@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="dark">
+  <meta name="theme-color" content="#0a0f1c">
+  <meta name="description" content="一眼看出哪些專案快出事、為什麼、該先處理哪一個。示範資料全為虛構。">
+  <title>匯入與匯出｜專案組合儀表板</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="css/style.css">
+  <script type="module" src="js/data-page.js"></script>
+</head>
+<body>
+  <header id="top" class="top"></header>
+  <main>
+    <h1>匯入與匯出</h1>
+    <p class="demo">展示用網站，公司、人名與資料全為虛構。切換視角只是示範各角色會看到什麼，不是真正的權限管制。</p>
+    <p id="loading" role="status">載入中。如果一直停在這裡，請用網址開啟，不要直接點兩下檔案。</p>
+    <div id="content" hidden>
+      <section aria-labelledby="export-title">
+        <h2 id="export-title">匯出報表</h2>
+        <p class="muted">可以用 Excel 或 Google 試算表開啟，只包含目前視角看得到的內容。</p>
+        <div class="actions">
+          <button id="export-projects" type="button">專案總表</button>
+          <button id="export-tracking" type="button">風險、問題與決策</button>
+        </div>
+      </section>
+      <section aria-labelledby="full-title">
+        <h2 id="full-title">下載範例檔</h2>
+        <p id="full-note" class="muted"></p>
+        <div id="full"></div>
+      </section>
+      <section aria-labelledby="import-title">
+        <h2 id="import-title">匯入自己的資料</h2>
+        <p>資料只在你的瀏覽器裡讀取，不會上傳，關掉分頁就會清除。匯入後以今天的日期計算燈號。</p>
+        <div id="drop" class="card drop">
+          <label for="files">選擇 CSV 檔案，可以一次選多個</label>
+          <input id="files" type="file" accept=".csv,text/csv" multiple>
+          <p class="muted">也可以把檔案拖到這裡。必要的檔案有 4 個：projects.csv、wbs.csv、weekly_progress.csv、risks.csv。</p>
+        </div>
+        <div id="result" role="status" hidden></div>
+      </section>
+    </div>
+  </main>
+</body>
+</html>

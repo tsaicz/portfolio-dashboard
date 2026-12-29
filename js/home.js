@@ -45,17 +45,18 @@ $('clear').addEventListener('click', () => {
   $('department').focus();
 });
 
-startPage('index.html', ({ data, extras, scope, today, nameOf, user }) => {
+startPage('index.html', ({ data, extras, scope, today, imported, nameOf, user }) => {
   userId = user.id;
   applyLayout(LAYOUTS[user.role]);
   const departments = new Map(extras.departments.map((d) => [d.id, d.name]));
   const departmentName = (id) => departments.get(id) ?? '未設定';
   const seen = new Set(scope.projects.map((p) => p.id));
-  const past = portfolioAsOf(data, extras.logs, today - CONFIG.recentDays);
+  // 匯入的資料沒有過去的紀錄，不和之前比較
+  const past = imported ? null : portfolioAsOf(data, extras.logs, today - CONFIG.recentDays);
   const top = overview.attention(scope, today);
   $('kpis').innerHTML = view.renderKpis(
     overview.kpis(scope.projects),
-    overview.kpis(past.filter((p) => seen.has(p.id))),
+    past && overview.kpis(past.filter((p) => seen.has(p.id))),
   );
   $('departments').innerHTML = renderLightRows(overview.departmentLights(scope, extras.departments));
   $('dimensions').innerHTML = renderLightRows(overview.dimensionLights(scope.projects));

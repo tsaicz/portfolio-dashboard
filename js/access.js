@@ -95,6 +95,9 @@ export function scopeFor(user, projects, extras) {
     user,
     canSeeBudget: rule.budget === true,
     canSeeDecisions: rule.decisions === true,
+    canExportAll: rule.projects === ALL,
+    people: rule.people, // 人力看得到的範圍
+    loadsAreComplete: rule.people !== MANAGED, // 專案經理只看得到自己專案的部分
     projects: rule.budget ? seen : seen.map(hideBudget),
     projectDepartments: extras.projectDepartments.filter(inScope),
     allocations,

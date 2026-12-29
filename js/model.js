@@ -1,18 +1,19 @@
 // 把 CSV 的文字轉成程式使用的資料。TABLES 是原有的四個檔案，EXTRA_TABLES 是 V2 新增的。
 // 這裡只負責讀取，不判斷燈號。
-import { parseCsv } from './csv.js';
-import { parseDate } from './dates.js';
+import { parseCsv, toCsv } from './csv.js';
+import { formatDate, parseDate } from './dates.js';
 
 const text = (v) => v;
 const number = (v) => {
   if (v === '') return null;
-  const n = Number(v);
+  const n = Number(v.replace(/^(-?\d{1,3})((?:,\d{3})+)(\.\d+)?$/, (all) => all.replaceAll(',', '')));
   if (!Number.isFinite(n)) throw new Error('應該是數字');
   return n;
 };
 const date = (v) => {
   if (v === '') return null;
-  const d = parseDate(v);
+  // Excel 存檔時常把日期改成 2026/1/5
+  const d = parseDate(v.replace(/^(\d{4})\/(\d{1,2})\/(\d{1,2})$/, (_, y, m, day) => `${y}-${m.padStart(2, '0')}-${day.padStart(2, '0')}`));
   if (d === null) throw new Error('應該是像 2026-12-29 這樣的日期');
   return d;
 };
@@ -171,42 +172,78 @@ const EXTRA_TABLES = {
   },
 };
 
+const ALL_TABLES = { ...TABLES, ...EXTRA_TABLES };
 const filesOf = (tables) =>
   Object.fromEntries(Object.entries(tables).map(([key, t]) => [key, t.file]));
 export const CSV_FILES = filesOf(TABLES);
 export const EXTRA_FILES = filesOf(EXTRA_TABLES);
 
 const DATE_FIELDS = Object.fromEntries(
-  Object.entries({ ...TABLES, ...EXTRA_TABLES }).map(([key, t]) => [
+  Object.entries(ALL_TABLES).map(([key, t]) => [
     key,
     Object.keys(t.fields).filter((f) => t.fields[f][1] === date),
   ]),
 );
 
-function readTable({ file, fields }, source) {
-  const { columns, rows } = parseCsv(source);
-  for (const [column] of Object.values(fields)) {
-    if (!columns.includes(column)) throw new Error(`${file} 缺少「${column}」欄位`);
+// 讀一個檔案，收集全部錯誤。lines 是每一筆在檔案中的列號
+export function checkTable(key, source) {
+  const { file, fields } = ALL_TABLES[key];
+  const { columns, rows, overflow } = parseCsv(source);
+  const missing = Object.values(fields).filter(([column]) => !columns.includes(column));
+  if (missing.length) {
+    return { items: [], lines: [], errors: missing.map(([column]) => `${file} 缺少「${column}」欄位`) };
   }
-  return rows.map(({ line, values }) => {
+  const errors = overflow.map((line) => `${file} 第 ${line} 列的內容比欄位多，文字裡如果有逗號，前後要加雙引號`);
+  const items = rows.map(({ line, values }) => {
     const item = {};
-    for (const [key, [column, convert]] of Object.entries(fields)) {
+    for (const [name, [column, convert]] of Object.entries(fields)) {
       try {
-        item[key] = convert(values[column]);
+        item[name] = convert(values[column]);
       } catch (e) {
-        throw new Error(
-          `${file} 第 ${line} 列的「${column}」${e.message}，目前是「${values[column]}」`,
-        );
+        item[name] = null;
+        errors.push(`${file} 第 ${line} 列的「${column}」${e.message}，目前是「${values[column]}」`);
       }
     }
     return item;
   });
+  return { items, lines: rows.map((r) => r.line), errors };
+}
+
+function readTable(key, source) {
+  const { items, errors } = checkTable(key, source);
+  if (errors.length) throw new Error(errors[0]);
+  return items;
+}
+
+// 寫成可以再匯入的 CSV
+export function writeTable(key, items) {
+  const fields = Object.entries(ALL_TABLES[key].fields);
+  return toCsv(
+    fields.map(([, [column]]) => column),
+    items.map((item) =>
+      fields.map(([name, [, convert]]) =>
+        convert === date && item[name] !== null ? formatDate(item[name]) : item[name],
+      ),
+    ),
+  );
+}
+
+export const columnOf = (key, field) => ALL_TABLES[key].fields[field][0];
+
+// 依欄位名稱認出是哪一種檔案，改過檔名也認得
+export function tableOf(source) {
+  const { columns } = parseCsv(source);
+  return (
+    Object.keys(ALL_TABLES).find((key) =>
+      Object.values(ALL_TABLES[key].fields).every(([column]) => columns.includes(column)),
+    ) ?? null
+  );
 }
 
 // texts：{ projects, tasks, updates, risks }，各為一個 CSV 的完整文字
 export function readDataset(texts) {
   const data = Object.fromEntries(
-    Object.entries(TABLES).map(([key, table]) => [key, readTable(table, texts[key])]),
+    Object.keys(TABLES).map((key) => [key, readTable(key, texts[key])]),
   );
   data.tasks = data.tasks.map(({ pre1, pre2, ...t }) => ({
     ...t,
@@ -215,10 +252,14 @@ export function readDataset(texts) {
   return data;
 }
 
+// readDataset 的相反，供匯出用
+export const flatTasks = (tasks) =>
+  tasks.map((t) => ({ ...t, pre1: t.predecessors[0] ?? '', pre2: t.predecessors[1] ?? '' }));
+
 // V2 新增的資料，內容與 readDataset 分開，原有計算不受影響
 export function readExtras(texts) {
   return Object.fromEntries(
-    Object.entries(EXTRA_TABLES).map(([key, table]) => [key, readTable(table, texts[key])]),
+    Object.keys(EXTRA_TABLES).map((key) => [key, readTable(key, texts[key])]),
   );
 }
 

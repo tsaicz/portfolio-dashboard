@@ -216,5 +216,6 @@ export function chaseList(scope, { users, departments }, today, config = CONFIG)
     conflict: has('回報與數字矛盾'),
     missing: scope.projects.filter((p) => p.missing.length),
     overloaded,
+    hasLoads: scope.allocations.length > 0,
   };
 }
