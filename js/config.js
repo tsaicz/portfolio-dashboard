@@ -15,3 +15,6 @@ export const CONFIG = Object.freeze({
 
 // 示範資料是以這一天為「今天」編寫的。
 export const DEMO_BASE_DATE = '2026-12-29';
+
+// 示範資料的歷史從這一天開始才完整；更早的進度紀錄不足，重算燈號會失真。
+export const DEMO_HISTORY_START = '2026-12-11';

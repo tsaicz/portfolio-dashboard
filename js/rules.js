@@ -98,8 +98,14 @@ function evaluateProject(project, data, today, config) {
   );
   const blocked = work.some((t) => t.blocking.length > 0);
   const anyLate = work.some((t) => t.lateDays > 0);
-  const incomplete =
-    !project.manager || !project.reportedStatus || budget === null || forecast === null;
+  const missing = [
+    [project.manager, '負責人'],
+    [project.reportedStatus, 'PJM 回報狀態'],
+    [budget, '預算'],
+    [forecast, '預估完工花費'],
+  ]
+    .filter(([value]) => value === null || value === '' || value === undefined)
+    .map(([, label]) => label);
 
   const reasons = [];
   const add = (code, label, level) => level && reasons.push({ code, label, level });
@@ -109,7 +115,7 @@ function evaluateProject(project, data, today, config) {
   add('blocked', '延誤任務卡住後續', blocked && '紅');
   add('overrun', '預估超支', grade(overrun, (v) => v >= config.overrunRed, (v) => v > 0));
   add('stale', '太久沒更新', daysSinceUpdate > config.staleYellowDays && '黃');
-  add('incomplete', '資料不全', incomplete && '黃');
+  add('incomplete', '資料不全', missing.length > 0 && '黃');
   // 前兩種紅燈原因已經說明了逾期，不重複列
   add('late', '有任務逾期', anyLate && !milestoneLate && !blocked && '黃');
 
@@ -130,6 +136,7 @@ function evaluateProject(project, data, today, config) {
     behind,
     overrun,
     finished,
+    missing,
     lastUpdate,
     daysSinceUpdate,
     tasks,

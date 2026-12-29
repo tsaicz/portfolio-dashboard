@@ -30,22 +30,16 @@ const DESCRIBE = {
     return `「${worst.name}」已晚 ${worst.lateDays} 天，${waiting.join('、')}在等它${more}`;
   },
   overrun: (p) =>
-    p.budget > 0
+    p.budgetHidden
+      ? '預估完工花費超過預算'
+      : p.budget > 0
       ? `預估完工要花 ${money(p.forecast)}，比預算 ${money(p.budget)}多 ${percent(p.overrun)}`
       : `預估完工要花 ${money(p.forecast)}，但預算是 0`,
   stale: (p) =>
     p.lastUpdate === null
       ? `開始 ${p.daysSinceUpdate} 天了，還沒有任何進度紀錄`
       : `已經 ${p.daysSinceUpdate} 天沒更新進度`,
-  incomplete: (p) => {
-    const missing = [
-      [p.manager, '負責人'],
-      [p.reportedStatus, 'PJM 回報狀態'],
-      [p.budget, '預算'],
-      [p.forecast, '預估完工花費'],
-    ].filter(([value]) => value === '' || value === null);
-    return `還沒填：${missing.map(([, label]) => label).join('、')}`;
-  },
+  incomplete: (p) => `還沒填：${p.missing.join('、')}`,
   late: (p) => late(p.tasks.filter((t) => t.lateDays > 0)),
 };
 
