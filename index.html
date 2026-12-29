@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light dark">
+  <meta name="description" content="一眼看出哪些專案快出事、為什麼、該先處理哪一個。示範資料全為虛構。">
+  <title>專案組合儀表板</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="css/style.css">
+  <script type="module" src="js/home.js"></script>
+</head>
+<body>
+  <main>
+    <header>
+      <h1>專案組合儀表板</h1>
+      <p class="muted">示範資料，公司與人名全為虛構。日期會跟著今天移動。</p>
+    </header>
+    <p id="loading" role="status">載入中。如果一直停在這裡，請用網址開啟，不要直接點兩下檔案。</p>
+    <div id="content" hidden>
+      <section aria-labelledby="stats-title">
+        <h2 id="stats-title">燈號統計 <span class="muted">截至 <span id="today"></span></span></h2>
+        <ul id="stats" class="stats"></ul>
+      </section>
+      <section aria-labelledby="issues-title">
+        <h2 id="issues-title">本週最該處理的 3 件事</h2>
+        <p class="muted">只看紅燈專案，依影響排序：卡住後續工作、里程碑延誤、超支、進度落後。同類問題先看快完工的。</p>
+        <ol id="issues" class="issues"></ol>
+      </section>
+      <section aria-labelledby="list-title">
+        <h2 id="list-title">專案清單</h2>
+        <form id="filters" class="filters">
+          <label for="department">部門</label>
+          <select id="department" name="department"></select>
+          <fieldset>
+            <legend>燈號</legend>
+            <label><input type="radio" name="light" value="" checked><span>全部</span></label>
+            <label><input type="radio" name="light" value="紅"><span>紅燈</span></label>
+            <label><input type="radio" name="light" value="黃"><span>黃燈</span></label>
+            <label><input type="radio" name="light" value="綠"><span>綠燈</span></label>
+          </fieldset>
+          <p id="count" class="muted" role="status"></p>
+        </form>
+        <p class="legend muted" aria-hidden="true"><span class="key-fill"></span>實際進度 <span class="key-plan"></span>預計進度</p>
+        <table id="table" role="table" aria-labelledby="list-title">
+          <thead role="rowgroup">
+            <tr role="row">
+              <th role="columnheader" scope="col">燈號</th>
+              <th role="columnheader" scope="col">專案</th>
+              <th role="columnheader" scope="col">原因</th>
+              <th role="columnheader" scope="col">進度</th>
+              <th role="columnheader" scope="col">PJM 回報</th>
+              <th role="columnheader" scope="col">計畫完工</th>
+            </tr>
+          </thead>
+          <tbody id="rows" role="rowgroup"></tbody>
+        </table>
+        <div id="none" class="empty" hidden>
+          <p>沒有符合條件的專案。</p>
+          <button id="clear" type="button">清除篩選</button>
+        </div>
+      </section>
+    </div>
+  </main>
+</body>
+</html>
