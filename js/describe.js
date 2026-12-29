@@ -41,6 +41,7 @@ const DESCRIBE = {
       : `已經 ${p.daysSinceUpdate} 天沒更新進度`,
   incomplete: (p) => `還沒填：${p.missing.join('、')}`,
   late: (p) => late(p.tasks.filter((t) => t.lateDays > 0)),
+  reported: (p) => `負責人回報「${p.reportedStatus}」，系統還沒有偵測到紅燈原因`,
 };
 
 export const describeReason = (project, code) => DESCRIBE[code](project);

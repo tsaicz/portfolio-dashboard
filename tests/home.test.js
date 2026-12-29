@@ -9,6 +9,8 @@ import { describeReason, money } from '../js/describe.js';
 import {
   countLights, departments, filterProjects, sortProjects, topIssues, topRisk,
 } from '../js/portfolio.js';
+import { attention } from '../js/overview.js';
+import { extras, today } from './helpers.js';
 import * as view from '../js/home-view.js';
 
 const read = (file) => readFileSync(new URL(`../${file}`, import.meta.url), 'utf8');
@@ -18,8 +20,11 @@ const data = readDataset(
 const projects = evaluatePortfolio(data, parseDate(DEMO_BASE_DATE));
 const get = (id) => projects.find((p) => p.id === id);
 const ids = (list) => list.map((p) => p.id);
+const nameOf = (id) => extras.users.find((u) => u.id === id)?.name ?? '未設定';
+const issuesOf = (list) =>
+  view.renderAttention(attention({ ...extras, dependencies: [], projects: list }, today), today, nameOf);
 const fake = (id, end, reasons) => ({
-  id, end, light: reasons.some((r) => r[1] === '紅') ? '紅' : reasons.length ? '黃' : '綠',
+  id, end, overall: reasons.some((r) => r[1] === '紅') ? '紅' : reasons.length ? '黃' : '綠',
   reasons: reasons.map(([code, level]) => ({ code, level })),
 });
 
@@ -85,12 +90,12 @@ test('相關風險取未關閉中最嚴重的', () => {
 });
 
 test('畫面內容：前 3 件事、清單、矛盾提醒、筆數', () => {
-  const issues = view.renderTopIssues(projects);
-  assert.equal(issues.match(/class="issue"/g).length, 3);
+  const issues = issuesOf(projects);
+  assert.equal(issues.match(/class="card issue"/g).length, 3);
   assert.match(issues, /增加測試案例，修正後才接前端/);
-  assert.match(view.renderTopIssues([get('P01')]), /目前沒有紅燈專案/);
+  assert.match(issuesOf([get('P01')]), /目前沒有紅燈/);
   assert.equal(view.renderRows(projects).match(/<tr/g).length, 8);
-  assert.match(view.renderRows([get('P06')]), /正常\s+<span class="note">與燈號矛盾/);
+  assert.match(view.renderRows([get('P06')]), /負責人<\/span> 正常.*系統<\/span> 紅燈.*與燈號矛盾/s);
   assert.match(view.renderRows([get('P06')]), /已晚 11 天.*進度落後/s);
   assert.match(view.renderRows([get('P02')]), /實際 46\.6%.*預計 66\.4%/);
   assert.equal(view.renderCount(8, 8), '共 8 個專案');
@@ -104,7 +109,7 @@ test('資料裡夾帶網頁語法時，只當成文字顯示', () => {
     tasks: get('P06').tasks.map((t) => ({ ...t, name: bad })),
     risks: [{ description: bad, response: bad, severity: '高', status: '未解決' }],
   };
-  const html = view.renderTopIssues([p]) + view.renderRows([p]) + view.renderDepartmentOptions([p]);
+  const html = issuesOf([p]) + view.renderRows([p]) + view.renderDepartmentOptions([p]);
   assert.ok(!html.includes('<img'));
   assert.ok(html.includes('&lt;img src=x onerror=alert(1)&gt;&quot;&#39;'));
 });

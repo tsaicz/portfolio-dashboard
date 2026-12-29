@@ -3,7 +3,8 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="color-scheme" content="light dark">
+  <meta name="color-scheme" content="dark">
+  <meta name="theme-color" content="#0a0f1c">
   <meta name="description" content="一眼看出哪些專案快出事、為什麼、該先處理哪一個。示範資料全為虛構。">
   <title>專案組合儀表板</title>
   <link rel="icon" href="data:,">
@@ -11,26 +12,79 @@
   <script type="module" src="js/home.js"></script>
 </head>
 <body>
+  <header class="top">
+    <div class="top-inner">
+      <div>
+        <h1>專案組合儀表板</h1>
+        <p class="muted">截至 <span id="today"></span></p>
+      </div>
+      <div id="tools" class="tools" hidden>
+        <label for="user">示範視角</label>
+        <select id="user"></select>
+        <details id="notice" class="notice">
+          <summary>最近更新 <span id="notice-count" class="count"></span></summary>
+          <ul id="notices" class="card"></ul>
+        </details>
+      </div>
+    </div>
+  </header>
   <main>
-    <header>
-      <h1>專案組合儀表板</h1>
-      <p class="muted">示範資料，公司與人名全為虛構。日期會跟著今天移動。</p>
-    </header>
+    <p class="demo">展示用網站，公司、人名與資料全為虛構。切換視角只是示範各角色會看到什麼，不是真正的權限管制。</p>
     <p id="loading" role="status">載入中。如果一直停在這裡，請用網址開啟，不要直接點兩下檔案。</p>
     <div id="content" hidden>
-      <section aria-labelledby="stats-title">
-        <h2 id="stats-title">燈號統計 <span class="muted">截至 <span id="today"></span></span></h2>
-        <ul id="stats" class="stats"></ul>
+      <section class="s-kpi" aria-label="專案數量">
+        <ul id="kpis" class="kpis"></ul>
       </section>
-      <section aria-labelledby="issues-title">
+
+      <section class="s-health" aria-labelledby="health-title">
+        <h2 id="health-title">整體健康度</h2>
+        <ul class="key muted">
+          <li><span class="swatch red"></span>紅燈</li>
+          <li><span class="swatch yellow"></span>黃燈</li>
+          <li><span class="swatch green"></span>綠燈</li>
+          <li><span class="swatch none"></span>無資料</li>
+        </ul>
+        <div class="panels">
+          <div class="card">
+            <h3>各部門燈號</h3>
+            <p class="muted">跨部門專案會在每個參與部門各算一次。</p>
+            <ul id="departments"></ul>
+          </div>
+          <div class="card">
+            <h3>六項指標</h3>
+            <p class="muted">每一格的數字是專案數。單項指標不會改變專案燈號。</p>
+            <ul id="dimensions"></ul>
+          </div>
+          <div class="card">
+            <h3>進度落後多少</h3>
+            <p class="muted">單位是百分點。達 5 是黃燈，達 15 是紅燈。</p>
+            <ul id="gaps"></ul>
+          </div>
+        </div>
+      </section>
+
+      <section class="s-issues" aria-labelledby="issues-title">
         <h2 id="issues-title">本週最該處理的 3 件事</h2>
         <p class="muted">只看紅燈專案，依影響排序：卡住後續工作、里程碑延誤、超支、進度落後。同類問題先看快完工的。</p>
         <ol id="issues" class="issues"></ol>
       </section>
-      <section aria-labelledby="list-title">
+
+      <div class="pair">
+        <section aria-labelledby="due-title">
+          <h2 id="due-title">到期與里程碑</h2>
+          <div id="due" class="card due"></div>
+        </section>
+        <section aria-labelledby="budget-title">
+          <h2 id="budget-title">預算概況</h2>
+          <div id="budget" class="card"></div>
+        </section>
+      </div>
+
+      <section class="s-list" aria-labelledby="list-title">
         <h2 id="list-title">專案清單</h2>
+        <p class="muted">燈號取「負責人回報」和「系統計算」中較嚴重的一個。</p>
         <form id="filters" class="filters">
-          <label for="department">部門</label>
+          <label for="department">主責部門</label>
           <select id="department" name="department"></select>
           <fieldset>
             <legend>燈號</legend>
@@ -42,20 +96,20 @@
           <p id="count" class="muted" role="status"></p>
         </form>
         <p class="legend muted" aria-hidden="true"><span class="key-fill"></span>實際進度 <span class="key-plan"></span>預計進度</p>
-        <table id="table" role="table" aria-labelledby="list-title">
+        <table id="table" class="projects" role="table" aria-labelledby="list-title">
           <thead role="rowgroup">
             <tr role="row">
               <th role="columnheader" scope="col">燈號</th>
               <th role="columnheader" scope="col">專案</th>
               <th role="columnheader" scope="col">原因</th>
               <th role="columnheader" scope="col">進度</th>
-              <th role="columnheader" scope="col">PJM 回報</th>
+              <th role="columnheader" scope="col">兩種判斷</th>
               <th role="columnheader" scope="col">計畫完工</th>
             </tr>
           </thead>
           <tbody id="rows" role="rowgroup"></tbody>
         </table>
-        <div id="none" class="empty" hidden>
+        <div id="none" class="card empty" hidden>
           <p>沒有符合條件的專案。</p>
           <button id="clear" type="button">清除篩選</button>
         </div>

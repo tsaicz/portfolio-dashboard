@@ -4,6 +4,13 @@ import { CONFIG } from './config.js';
 export const SUMMARY = '彙總';
 export const MILESTONE = '里程碑';
 
+// 由好到壞
+const LEVELS = ['綠', '黃', '紅'];
+export const worst = (levels) => LEVELS.findLast((l) => levels.includes(l)) ?? null;
+
+// PJM 回報狀態對應的燈號；沒填就不列入
+export const REPORTED_LIGHT = Object.freeze({ 正常: '綠', 有風險: '黃', 延誤: '紅' });
+
 // 比較前先四捨五入到小數第 6 位
 const round6 = (n) => Math.round(n * 1e6) / 1e6;
 
@@ -129,6 +136,8 @@ function evaluateProject(project, data, today, config) {
   return {
     ...project,
     light,
+    // 最終健康度：回報與系統取較嚴重的一個，兩者都保留
+    overall: worst([light, REPORTED_LIGHT[project.reportedStatus]]),
     reasons,
     reminders,
     planned,

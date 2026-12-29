@@ -1,18 +1,20 @@
-// 首頁用的整理：燈號統計、優先順序、篩選。輸入是 evaluatePortfolio 的結果。
+// 專案的整理：燈號統計、優先順序、篩選。燈號一律用最終健康度（overall）。
+// 輸入是 evaluatePortfolio 的結果。
 import { CONFIG } from './config.js';
 
 export const LIGHTS = ['紅', '黃', '綠'];
 
 export function countLights(projects) {
   return Object.fromEntries(
-    LIGHTS.map((light) => [light, projects.filter((p) => p.light === light).length]),
+    LIGHTS.map((light) => [light, projects.filter((p) => p.overall === light).length]),
   );
 }
 
 // 紅燈專案最優先的那一個紅燈原因；不是紅燈就沒有
 export function mainIssue(project, config = CONFIG) {
+  if (project.overall !== '紅') return null;
   const red = project.reasons.filter((r) => r.level === '紅').map((r) => r.code);
-  return config.priorityOrder.find((code) => red.includes(code)) ?? null;
+  return config.priorityOrder.find((code) => red.includes(code)) ?? 'reported';
 }
 
 // 紅、黃、綠；紅燈再依問題影響；最後比計畫完工日，越近越前面
@@ -20,7 +22,7 @@ export function sortProjects(projects, config = CONFIG) {
   const issueRank = (p) => config.priorityOrder.indexOf(mainIssue(p, config));
   return [...projects].sort(
     (a, b) =>
-      LIGHTS.indexOf(a.light) - LIGHTS.indexOf(b.light) ||
+      LIGHTS.indexOf(a.overall) - LIGHTS.indexOf(b.overall) ||
       issueRank(a) - issueRank(b) ||
       a.end - b.end,
   );
@@ -28,7 +30,7 @@ export function sortProjects(projects, config = CONFIG) {
 
 export function topIssues(projects, config = CONFIG) {
   return sortProjects(projects, config)
-    .filter((p) => p.light === '紅')
+    .filter((p) => p.overall === '紅')
     .slice(0, config.topCount)
     .map((project) => ({ project, code: mainIssue(project, config) }));
 }
@@ -41,7 +43,7 @@ export function departments(projects) {
 export function filterProjects(projects, { department = null, light = null } = {}) {
   return projects.filter(
     (p) =>
-      (department === null || p.department === department) && (light === null || p.light === light),
+      (department === null || p.department === department) && (light === null || p.overall === light),
   );
 }
 

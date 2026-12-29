@@ -8,9 +8,15 @@ export const CONFIG = Object.freeze({
   staleReminderDays: 7, // 「超過」幾天沒更新要提醒
   stagnantRecords: 3, // 連續幾次紀錄數字相同算停滯
   perceptionGap: 0.2, // 開發者與 PJM「超過」多少算認知差距大
+  resourceYellow: 1, // 個人投入合計「超過」多少，資源指標是黃燈（1 代表全部時間）
+  resourceRed: 1.2, // 個人投入合計「達到」多少，資源指標是紅燈
+  dueSoonDays: 7, // 幾天內算即將到期
+  upcomingDays: 30, // 首頁列出未來幾天的里程碑
+  recentDays: 7, // 通知列出最近幾天的更新，也用來和之前比較
   topCount: 3, // 首頁「最該處理」列出幾件
-  // 紅燈問題的處理順序，越前面越優先（代碼對應 rules.js 的判定原因）
-  priorityOrder: Object.freeze(['blocked', 'milestone', 'overrun', 'behind']),
+  // 紅燈問題的處理順序，越前面越優先（代碼對應 rules.js 的判定原因；
+  // reported 是只有負責人回報延誤、系統沒有偵測到紅燈原因）
+  priorityOrder: Object.freeze(['blocked', 'milestone', 'overrun', 'behind', 'reported']),
 });
 
 // 示範資料是以這一天為「今天」編寫的。
