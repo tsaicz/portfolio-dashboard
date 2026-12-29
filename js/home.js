@@ -1,6 +1,7 @@
 // 首頁（總覽）
 import { $, startPage } from './app.js';
 import { CONFIG } from './config.js';
+import { LAYOUTS } from './layouts.js';
 import { portfolioAsOf } from './history.js';
 import * as overview from './overview.js';
 import { filterProjects, sortProjects } from './portfolio.js';
@@ -24,6 +25,16 @@ function updateList() {
   $('none').hidden = shown.length > 0;
 }
 
+// 依角色顯示並排列區塊。直接調整先後，鍵盤和報讀軟體的順序才會一致
+function applyLayout({ name, intro, sections }) {
+  const content = $('content');
+  const all = [...content.querySelectorAll('[data-section]')];
+  for (const s of all) s.hidden = !sections.includes(s.dataset.section);
+  for (const key of sections) content.append(all.find((s) => s.dataset.section === key));
+  content.dataset.layout = name;
+  $('intro').textContent = intro;
+}
+
 form.addEventListener('change', updateList);
 form.addEventListener('submit', (e) => e.preventDefault());
 $('clear').addEventListener('click', () => {
@@ -34,6 +45,9 @@ $('clear').addEventListener('click', () => {
 
 startPage('index.html', ({ data, extras, scope, today, nameOf, user }) => {
   userId = user.id;
+  applyLayout(LAYOUTS[user.role]);
+  const departments = new Map(extras.departments.map((d) => [d.id, d.name]));
+  const departmentName = (id) => departments.get(id) ?? '未設定';
   const seen = new Set(scope.projects.map((p) => p.id));
   const past = portfolioAsOf(data, extras.logs, today - CONFIG.recentDays);
   const top = overview.attention(scope, today);
@@ -48,6 +62,11 @@ startPage('index.html', ({ data, extras, scope, today, nameOf, user }) => {
   $('issues').innerHTML = view.renderAttention(top, today, nameOf, userId);
   $('due').innerHTML = view.renderDue(overview.dueItems(scope, today), today, nameOf, CONFIG);
   $('budget').innerHTML = view.renderBudget(scope, overview.budgetOverview(scope.projects));
+  $('decisions').innerHTML = view.renderDecisionGroups(overview.pendingDecisions(scope), today, nameOf, userId);
+  $('risks').innerHTML = view.renderHighRisks(overview.highRisks(scope), today, nameOf, userId);
+  $('milestones').innerHTML = view.renderMilestones(overview.milestoneItems(scope, today), today, nameOf, CONFIG);
+  $('chase').innerHTML = view.renderChase(overview.chaseList(scope, extras, today), nameOf, userId);
+  $('cross').innerHTML = view.renderCross(overview.crossDepartmentIssues(scope), today, nameOf, departmentName, userId);
   listed = sortProjects(scope.projects);
   $('department').innerHTML = view.renderDepartmentOptions(listed);
   form.reset();

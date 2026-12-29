@@ -1,6 +1,6 @@
 // 首頁各區塊要顯示的內容。輸入是 scopeFor 的結果，所以只會用到看得到的資料。
 import { CONFIG } from './config.js';
-import { DIMENSIONS } from './health.js';
+import { DIMENSIONS, workloads } from './health.js';
 import { LIGHTS, topIssues, topRisk } from './portfolio.js';
 import { MILESTONE, SUMMARY } from './rules.js';
 
@@ -151,4 +151,71 @@ export function recentLogs(scope, today, config = CONFIG) {
     .filter((l) => l.date >= today - config.recentDays && l.date <= today)
     .map((l) => ({ ...l, title: titles[l.targetType]?.get(l.targetId) ?? l.targetId }))
     .sort((a, b) => b.date - a.date);
+}
+
+// 等待決定的事：自己要決定的，和等別人決定的
+export function pendingDecisions(scope) {
+  const names = new Map(scope.projects.map((p) => [p.id, p.name]));
+  const reasons = new Map(scope.issues.map((i) => [i.id, i.description]));
+  const open = scope.decisions
+    .filter(isOpen)
+    .sort(byDue)
+    .map((d) => ({ ...d, projectName: names.get(d.projectId), because: reasons.get(d.issueId) ?? null }));
+  return {
+    mine: open.filter((d) => d.deciderId === scope.user.id),
+    others: open.filter((d) => d.deciderId !== scope.user.id),
+  };
+}
+
+export function highRisks(scope) {
+  const follow = new Map(scope.riskFollowups.map((f) => [f.riskId, f]));
+  return scope.projects
+    .flatMap((p) =>
+      p.risks
+        .filter((r) => r.severity === '高' && isOpen(r))
+        .map((r) => ({
+          ...r, projectName: p.name, ownerId: follow.get(r.id)?.ownerId, due: follow.get(r.id)?.due ?? null,
+        })),
+    )
+    .sort(byDue);
+}
+
+export function milestoneItems(scope, today, config = CONFIG) {
+  const { overdue, soon, milestones } = dueItems(scope, today, config);
+  const only = (list) => list.filter((x) => x.kind === MILESTONE);
+  return { overdue: only(overdue), upcoming: [...only(soon), ...milestones] };
+}
+
+// 提出和處理的部門不同，而且還沒解決
+export function crossDepartmentIssues(scope) {
+  const names = new Map(scope.projects.map((p) => [p.id, p.name]));
+  return scope.issues
+    .filter((i) => isOpen(i) && i.raisedBy !== i.handledBy)
+    .sort(byDue)
+    .map((i) => ({ ...i, projectName: names.get(i.projectId) }));
+}
+
+// 該去追的事，以及該找誰
+export function chaseList(scope, { users, departments }, today, config = CONFIG) {
+  const has = (reminder) => scope.projects.filter((p) => p.reminders.includes(reminder));
+  const userOf = new Map(users.map((u) => [u.id, u]));
+  const headOf = new Map(departments.map((d) => [d.id, d.headId]));
+  const names = new Map(scope.projects.map((p) => [p.id, p.name]));
+  const overloaded = [...workloads(scope.allocations, today)]
+    .filter(([, total]) => total > config.resourceYellow)
+    .sort((a, b) => b[1] - a[1])
+    .map(([userId, total]) => ({
+      userId,
+      total,
+      headId: headOf.get(userOf.get(userId)?.departmentId),
+      parts: scope.allocations
+        .filter((a) => a.userId === userId && a.start <= today && today <= a.end)
+        .map((a) => ({ name: names.get(a.projectId), ratio: a.ratio })),
+    }));
+  return {
+    stale: has('待更新').sort((a, b) => b.daysSinceUpdate - a.daysSinceUpdate),
+    conflict: has('回報與數字矛盾'),
+    missing: scope.projects.filter((p) => p.missing.length),
+    overloaded,
+  };
 }

@@ -1,6 +1,6 @@
 // 首頁的 HTML。只負責呈現，不做判斷。
 import { formatDate } from './dates.js';
-import { describeReason, money, percent } from './describe.js';
+import { consequence, describeReason, money, percent } from './describe.js';
 import { LIGHT, badge, due, esc, icon, muted, progress } from './html.js';
 import { projectUrl } from './links.js';
 import { departments } from './portfolio.js';
@@ -43,12 +43,12 @@ export function renderAttention(items, today, nameOf, user) {
   if (!items.length) return '<li class="card empty">你看得到的專案中，目前沒有紅燈。</li>';
   const row = (label, value) => `<div><dt>${label}</dt><dd>${value}</dd></div>`;
   return items
-    .map(({ project: p, code, issue, decision, risk, departments: count, affects }) => {
+    .map((item) => {
+      const { project: p, code, issue, decision, risk, departments: count } = item;
       const others = p.reasons.filter((r) => r.code !== code);
       const impact = [
         issue && `嚴重度${issue.severity}`,
         `牽涉 ${count} 個部門`,
-        affects.length && `拖到${affects.map((n) => `「${n}」`).join('、')}`,
       ].filter(Boolean);
       return `<li class="card issue">
         <h3>${projectLink(p.id, p.name, user)}</h3>
@@ -58,6 +58,7 @@ export function renderAttention(items, today, nameOf, user) {
         <dl>
           ${issue ? row('問題', esc(issue.description)) : ''}
           ${row('影響', esc(impact.join('，')))}
+          ${row('不處理的話', esc(consequence(item)))}
           ${row('負責人', esc(issue ? nameOf(issue.ownerId) : p.manager || '未填'))}
           ${row('處理期限', due(issue?.due ?? null, today))}
           ${risk ? row('因應方式', esc(risk.response || '未填')) : ''}
@@ -139,3 +140,60 @@ export function renderRows(projects, user) {
 
 export const renderCount = (shown, total) =>
   shown === total ? `共 ${total} 個專案` : `符合條件的有 ${shown} 個，共 ${total} 個專案`;
+
+const list = (rows, empty) =>
+  rows.length ? `<ul class="items">${rows.map((r) => `<li>${r}</li>`).join('')}</ul>` : `<p class="muted">${empty}</p>`;
+const group = (title, count, body, unit = '項') =>
+  `<h3>${title} <span class="muted">${count} ${unit}</span></h3>${body}`;
+
+export function renderDecisionGroups({ mine, others }, today, nameOf, user) {
+  const item = (showDecider) => (d) => `<strong>${esc(d.question)}</strong>
+    <span>${projectLink(d.projectId, d.projectName, user)}</span>
+    ${d.because ? muted(`起因：${esc(d.because)}`) : ''}
+    <span class="meta">${showDecider ? `<span>${muted('決策者')} ${esc(nameOf(d.deciderId))}</span>` : ''}<span>${muted('期限')} ${due(d.due, today)}</span></span>`;
+  return (
+    group('等你決定', mine.length, list(mine.map(item(false)), '目前沒有等你決定的事。')) +
+    group('等其他人決定', others.length, list(others.map(item(true)), '沒有等其他人決定的事。'))
+  );
+}
+
+export function renderHighRisks(risks, today, nameOf, user) {
+  return list(
+    risks.map((r) => `<strong>${esc(r.description)}</strong>
+      <span>${projectLink(r.projectId, r.projectName, user)}</span>
+      ${muted(`因應方式：${esc(r.response || '未填')}`)}
+      <span class="meta"><span>${esc(r.status)}</span><span>${muted('負責人')} ${esc(nameOf(r.ownerId))}</span><span>${muted('期限')} ${due(r.due, today)}</span></span>`),
+    '沒有高嚴重度的風險。',
+  );
+}
+
+export function renderMilestones({ overdue, upcoming }, today, nameOf, config) {
+  return (
+    renderDueGroup('已逾期', overdue, today, nameOf, '沒有逾期的里程碑。') +
+    renderDueGroup(`${config.upcomingDays} 天內`, upcoming, today, nameOf, '沒有里程碑。')
+  );
+}
+
+export function renderCross(issues, today, nameOf, departmentName, user) {
+  return list(
+    issues.map((i) => `<strong>${esc(i.description)}</strong>
+      <span>${projectLink(i.projectId, i.projectName, user)}</span>
+      <span class="meta"><span>${muted('提出')} ${esc(departmentName(i.raisedBy))}</span><span>${muted('處理')} ${esc(departmentName(i.handledBy))}</span></span>
+      <span class="meta"><span>${esc(i.status)}</span><span>${muted('負責人')} ${esc(nameOf(i.ownerId))}</span><span>${muted('期限')} ${due(i.due, today)}</span></span>`),
+    '沒有未解決的跨部門問題。',
+  );
+}
+
+export function renderChase({ stale, conflict, missing, overloaded }, nameOf, user) {
+  const ask = (name) => `<span>${muted('找')} ${esc(name || '未填')}</span>`;
+  const project = (p, text) => `<strong>${projectLink(p.id, p.name, user)}</strong><span>${text}</span>${ask(p.manager)}`;
+  const card = (title, unit, rows, empty) =>
+    `<li class="card pad">${group(title, rows.length, list(rows, empty), unit)}</li>`;
+  return [
+    card('太久沒更新', '個', stale.map((p) => project(p, esc(p.lastUpdate === null ? '還沒有任何進度紀錄' : `${p.daysSinceUpdate} 天沒更新`))), '都有按時更新。'),
+    card('回報與燈號矛盾', '個', conflict.map((p) => project(p, `回報「${esc(p.reportedStatus)}」，系統是${p.light}燈`)), '回報與燈號一致。'),
+    card('資料沒填', '個', missing.map((p) => project(p, `缺${p.missing.map(esc).join('、')}`)), '重要資料都有填。'),
+    card('工作量超過 100%', '人', overloaded.map((o) => `<strong>${esc(nameOf(o.userId))} ${percent(o.total)}</strong>
+      <span>${o.parts.map((x) => `${esc(x.name ?? '其他專案')} ${percent(x.ratio)}`).join('、')}</span>${ask(nameOf(o.headId))}`), '沒有人超過 100%。'),
+  ].join('');
+}

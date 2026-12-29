@@ -93,7 +93,7 @@ nav a[aria-current] { background: var(--track); font-weight: 600; }
 .issue h3::before { content: counter(issue) ". "; }
 .issue-main { margin: 8px 0 4px; font-weight: 600; color: var(--red); }
 .issue dl { margin-top: 12px; padding-top: 8px; border-top: 1px solid var(--line); font-size: 15px; }
-.issue dl div { display: grid; grid-template-columns: 5em 1fr; padding: 3px 0; }
+.issue dl div { display: grid; grid-template-columns: 5em 1fr; gap: 12px; padding: 3px 0; }
 .issue dt { color: var(--muted); }
 .late, .over { color: var(--red); font-size: 14px; white-space: nowrap; }
 .note { display: inline-block; margin: 4px 6px 0 0; padding: 0 8px; font-size: 14px; border: 1px solid var(--control); border-radius: 4px; }
@@ -117,6 +117,14 @@ nav a[aria-current] { background: var(--track); font-weight: 600; }
 .budget th, .budget td { padding: 8px 0 8px 12px; border-top: 1px solid var(--line); text-align: right; white-space: nowrap; font-variant-numeric: tabular-nums; }
 .budget th:first-child { padding-left: 0; text-align: left; white-space: normal; min-width: 8em; font-weight: 400; }
 .budget thead th { border: 0; color: var(--muted); font-weight: 400; }
+
+.home { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 24px; align-items: start; }
+.home > section { grid-column: 1 / -1; min-width: 0; }
+.home > .half { grid-column: auto; }
+.groups h3:not(:first-child) { margin-top: 24px; }
+.groups h3 { margin-bottom: 10px; }
+.chase { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px; margin-top: 12px; }
+.chase h3 { margin-bottom: 10px; }
 
 .filters { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; margin-top: 12px; }
 fieldset { display: flex; align-items: center; margin: 0; padding: 0; border: 0; min-width: 0; }
@@ -210,7 +218,8 @@ section > .pad { margin-top: 12px; }
 @media (max-width: 1000px) {
   .panels { grid-template-columns: 1fr 1fr; }
   .panels .card:last-child { grid-column: 1 / -1; }
-  .issues, .pair { grid-template-columns: minmax(0, 1fr); }
+  .issues, .pair, .home { grid-template-columns: minmax(0, 1fr); }
+  .chase { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .pair { gap: 0; }
   .projects, .projects tbody { display: block; }
   .projects { background: none; border: 0; }
@@ -230,7 +239,7 @@ section > .pad { margin-top: 12px; }
   .t-dates .muted { display: inline; margin-left: 8px; }
 }
 
-/* 手機：數量之後先看最該處理的事，再看到期、預算，最後才是統計 */
+/* 手機：一般版面在數量之後先看最該處理的事，再看到期、預算，最後才是統計 */
 @media (max-width: 640px) {
   main { padding: 12px 16px 48px; }
   .top { position: static; }
@@ -240,13 +249,13 @@ section > .pad { margin-top: 12px; }
   .tools { display: grid; grid-template-columns: auto minmax(0, 1fr); width: 100%; }
   .notice { grid-column: 1 / -1; }
   .notice ul { position: fixed; inset: auto 16px 16px; width: auto; }
-  #content { display: flex; flex-direction: column; }
   section { margin-top: 32px; }
   .s-kpi { margin-top: 16px; }
-  .s-issues { order: 1; }
-  .pair { order: 2; }
-  .s-health { order: 3; }
-  .s-list { order: 4; }
+  .home[data-layout="standard"] .s-issues { order: 1; }
+  .home[data-layout="standard"] .s-due, .home[data-layout="standard"] .s-budget { order: 2; }
+  .home[data-layout="standard"] .s-health { order: 3; }
+  .home[data-layout="standard"] .s-list { order: 4; }
+  .chase { grid-template-columns: minmax(0, 1fr); }
   .kpis { grid-template-columns: repeat(6, 1fr); gap: 8px; }
   .kpi { grid-column: span 2; padding: 12px; }
   .kpi.red { order: -3; }

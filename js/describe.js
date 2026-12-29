@@ -1,5 +1,6 @@
 // 把判斷結果寫成一般人看得懂的句子。
 import { CONFIG } from './config.js';
+import { formatDate } from './dates.js';
 import { MILESTONE } from './rules.js';
 
 const oneDecimal = (n) => String(Math.round(n * 10) / 10);
@@ -60,6 +61,21 @@ export function ruleOf(code, c = CONFIG) {
 }
 
 export const describeReason = (project, code) => DESCRIBE[code](project);
+
+// 不處理會怎樣。只寫資料推得出來的事
+export function consequence({ project: p, code, affects }) {
+  const delay = `計畫完工日 ${formatDate(p.end)} 可能受影響`;
+  const first = {
+    blocked: () => {
+      const ids = p.tasks.flatMap((t) => t.blocking ?? []);
+      return `${[...new Set(ids)].map((id) => `「${p.tasks.find((t) => t.id === id).name}」`).join('、')}無法如期完成`;
+    },
+    overrun: () =>
+      p.budgetHidden ? '完工花費會超過預算' : `完工時預計多花 ${money(p.forecast - p.budget)}`,
+  }[code];
+  const more = affects.length ? `，也可能拖到${affects.map((n) => `「${n}」`).join('、')}` : '';
+  return (first ? first() : delay) + more;
+}
 
 // 六項健康度各自的說明
 export function describeHealth(p, key) {

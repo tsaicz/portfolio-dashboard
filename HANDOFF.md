@@ -12,6 +12,7 @@
 - 已完成（V2 Phase 3）：新版首頁。各區塊內容在 js/overview.js，畫面在 js/home-view.js，六項指標在 js/health.js。網址加 ?user=U32 可直接開某人的視角
 - 已完成（V2 Phase 4）：專案目錄 projects.html（搜尋篩選在 js/search.js）、專案詳細頁 project.html?id=P06（內容在 js/project.js，畫面在 js/detail-view.js）。每頁共用的載入、頁首與視角切換在 js/app.js；新頁面加進 js/shell-view.js 的 PAGES 就會出現在導覽
 - 專案階段依進度區間判斷，門檻在 js/config.js。部門篩選：目錄頁含參與部門，首頁只看主責部門
+- 首頁依角色換版面，設定在 js/layouts.js。高階主管：3 件事、等待決定、高風險、預算、里程碑。PMO：該追的事、跨部門問題、到期、健康度、清單。兩者能查的資料範圍相同。部門主管、專案經理、專案成員暫時共用一般版面，等使用者確認方向後再調整
 - 下一步：V2 Phase 5 時程、風險、問題。甘特圖只供查看。每個階段完成後先給使用者看過再繼續
 - 版本紀錄（git）只在本機：main 是 V2 改版前的可用版本，v2 是目前進度。提交用的是代用名稱，上傳前要先問使用者想用的名稱
 - 尚未開始：GitHub 儲存庫、Google 登入
