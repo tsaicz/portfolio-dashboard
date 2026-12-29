@@ -8,6 +8,8 @@ import { pageUrl } from './links.js';
 export const PAGES = [
   ['index.html', '總覽'],
   ['projects.html', '專案目錄'],
+  ['timeline.html', '時程'],
+  ['tracking.html', '風險與問題'],
 ];
 
 export function renderNav(current, user) {

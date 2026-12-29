@@ -4,6 +4,9 @@ import { CONFIG, STAGES } from './config.js';
 export const SUMMARY = '彙總';
 export const MILESTONE = '里程碑';
 
+// 風險、問題與決策是否還沒結案
+export const isOpen = (item) => !['已解決', '已決', '已關閉'].includes(item.status);
+
 // 由好到壞
 const LEVELS = ['綠', '黃', '紅'];
 export const worst = (levels) => LEVELS.findLast((l) => levels.includes(l)) ?? null;

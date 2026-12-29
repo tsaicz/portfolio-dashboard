@@ -13,7 +13,9 @@
 - 已完成（V2 Phase 4）：專案目錄 projects.html（搜尋篩選在 js/search.js）、專案詳細頁 project.html?id=P06（內容在 js/project.js，畫面在 js/detail-view.js）。每頁共用的載入、頁首與視角切換在 js/app.js；新頁面加進 js/shell-view.js 的 PAGES 就會出現在導覽
 - 專案階段依進度區間判斷，門檻在 js/config.js。部門篩選：目錄頁含參與部門，首頁只看主責部門
 - 首頁依角色換版面，設定在 js/layouts.js。高階主管：3 件事、等待決定、高風險、預算、里程碑。PMO：該追的事、跨部門問題、到期、健康度、清單。兩者能查的資料範圍相同。部門主管：部門人力、等部門處理的問題。專案經理：自己的專案、要更新的事、互相等待。專案成員：自己的工作、工作量、要處理的問題。後三種的內容在 js/roles.js，畫面在 js/roles-view.js
-- 下一步：V2 Phase 5 時程、風險、問題。甘特圖只供查看。每個階段完成後先給使用者看過再繼續
+- 已完成（V2 Phase 5）：時程 timeline.html（甘特圖，計算在 js/timeline.js、畫面在 js/timeline-view.js），只供查看，跨專案等待用文字列出，不畫連線。風險、問題與決策 tracking.html（內容在 js/tracking.js、畫面在 js/tracking-view.js），還沒結案卻缺負責人或期限會標出
+- 處理部門：問題用登記的處理部門，風險與決策用負責人所屬的部門
+- 下一步：V2 Phase 6 資源與報表（工作負載、預算分析、週報、匯入與匯出）。每個階段完成後先給使用者看過再繼續
 - 版本紀錄（git）只在本機：main 是 V2 改版前的可用版本，v2 是目前進度。提交用的是代用名稱，上傳前要先問使用者想用的名稱
 - 尚未開始：GitHub 儲存庫、Google 登入
 

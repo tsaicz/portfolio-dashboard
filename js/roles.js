@@ -2,9 +2,8 @@
 import { CONFIG } from './config.js';
 import { workloads } from './health.js';
 import { dependencyState } from './project.js';
-import { MILESTONE, SUMMARY } from './rules.js';
+import { MILESTONE, SUMMARY, isOpen } from './rules.js';
 
-const isOpen = (item) => !['已解決', '已決', '已關閉'].includes(item.status);
 const byDue = (a, b) => (a.due ?? Infinity) - (b.due ?? Infinity);
 const projectNames = (scope) => new Map(scope.projects.map((p) => [p.id, p.name]));
 

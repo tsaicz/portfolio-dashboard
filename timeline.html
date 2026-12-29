@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="dark">
+  <meta name="theme-color" content="#0a0f1c">
+  <meta name="description" content="一眼看出哪些專案快出事、為什麼、該先處理哪一個。示範資料全為虛構。">
+  <title>時程｜專案組合儀表板</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="css/style.css">
+  <script type="module" src="js/timeline-page.js"></script>
+</head>
+<body>
+  <header id="top" class="top"></header>
+  <main>
+    <h1>時程</h1>
+    <p class="demo">展示用網站，公司、人名與資料全為虛構。切換視角只是示範各角色會看到什麼，不是真正的權限管制。</p>
+    <p id="loading" role="status">載入中。如果一直停在這裡，請用網址開啟，不要直接點兩下檔案。</p>
+    <div id="content" hidden>
+      <form id="search" class="search four">
+        <label><span>部門（主責或參與）</span><select id="department" name="department"></select></label>
+        <label><span>燈號</span><select name="light">
+          <option value="">全部燈號</option><option value="紅">紅燈</option><option value="黃">黃燈</option><option value="綠">綠燈</option>
+        </select></label>
+        <label><span>工作</span><select id="show" name="show"></select></label>
+        <label><span>排列</span><select id="order" name="order"></select></label>
+      </form>
+      <div class="list-head">
+        <ul class="key muted">
+          <li><span class="g-key plan"></span>計畫</li><li><span class="g-key actual"></span>實際</li><li><span class="g-key late"></span>超過計畫</li>
+          <li><span class="g-key mark open"></span>里程碑</li><li><span class="g-key mark done"></span>已完成</li><li><span class="g-key mark late"></span>逾期</li><li><span class="g-key today"></span>今天</li>
+        </ul>
+        <p id="count" class="muted" role="status"></p>
+        <button id="toggle" type="button">全部展開</button>
+      </div>
+      <div id="chart" class="card gantt">
+        <div id="axis" class="g-row g-axis" aria-hidden="true"></div>
+        <ul id="gantt" aria-label="專案時程"></ul>
+      </div>
+      <div id="none" class="card empty" hidden>
+        <p>沒有符合條件的專案。</p>
+        <button id="clear" type="button">清除條件</button>
+      </div>
+      <section aria-labelledby="dependencies-title">
+        <h2 id="dependencies-title">專案之間互相等待</h2>
+        <p class="muted">一個專案的工作要先完成，另一個專案才能往下做。這裡不受上方條件影響。</p>
+        <div id="dependencies" class="card pad"></div>
+      </section>
+    </div>
+  </main>
+</body>
+</html>

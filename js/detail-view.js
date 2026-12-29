@@ -5,7 +5,7 @@ import { DIMENSIONS } from './health.js';
 import { signedMoney } from './home-view.js';
 import { badge, due, esc, icon, muted, progress } from './html.js';
 import { taskState } from './project.js';
-import { MILESTONE, REPORTED_LIGHT, SUMMARY, stageOf } from './rules.js';
+import { MILESTONE, REPORTED_LIGHT, SUMMARY, isOpen, stageOf } from './rules.js';
 
 const date = (day) => `<span class="date">${formatDate(day)}</span>`;
 const period = (from, to) => (from === to ? date(from) : `${date(from)} 至 ${date(to)}`);
@@ -118,9 +118,8 @@ function bar(t) {
 function items(list, empty, render) {
   return list.length ? `<ul class="items">${list.map((x) => `<li>${render(x)}</li>`).join('')}</ul>` : `<p class="muted">${empty}</p>`;
 }
-const closed = (status) => ['已解決', '已決', '已關閉'].includes(status);
 const deadline = (x, today) =>
-  closed(x.status) ? '' : `<span>${muted('期限')} ${due(x.due, today)}</span>`;
+  !isOpen(x) ? '' : `<span>${muted('期限')} ${due(x.due, today)}</span>`;
 
 export function renderIssues(list, today, nameOf, departmentName) {
   return items(list, '沒有登記問題。', (i) => `<strong>${esc(i.description)}</strong>

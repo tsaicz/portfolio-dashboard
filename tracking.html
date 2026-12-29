@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="dark">
+  <meta name="theme-color" content="#0a0f1c">
+  <meta name="description" content="一眼看出哪些專案快出事、為什麼、該先處理哪一個。示範資料全為虛構。">
+  <title>風險、問題與決策｜專案組合儀表板</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="css/style.css">
+  <script type="module" src="js/tracking-page.js"></script>
+</head>
+<body>
+  <header id="top" class="top"></header>
+  <main>
+    <h1>風險、問題與決策</h1>
+    <p class="demo">展示用網站，公司、人名與資料全為虛構。切換視角只是示範各角色會看到什麼，不是真正的權限管制。</p>
+    <p id="loading" role="status">載入中。如果一直停在這裡，請用網址開啟，不要直接點兩下檔案。</p>
+    <div id="content" hidden>
+      <form id="search" role="search">
+        <div class="search">
+          <label class="wide"><span>搜尋</span><input type="search" name="q" autocomplete="off" placeholder="內容、專案、負責人或部門"></label>
+          <label><span>類型</span><select id="kind" name="kind"></select></label>
+          <label><span>專案</span><select id="project" name="project"></select></label>
+          <label><span>處理部門</span><select id="department" name="department"></select></label>
+          <label><span>狀態</span><select id="status" name="status"></select></label>
+        </div>
+        <div class="filters">
+          <fieldset><legend class="sr-only">期限</legend><div id="timings" class="timings"></div></fieldset>
+          <p id="count" class="muted" role="status"></p>
+        </div>
+      </form>
+      <p id="hidden-decisions" class="muted" hidden>專案成員看不到決策。</p>
+      <table id="table" class="projects tracking" role="table" aria-label="風險、問題與決策">
+        <thead role="rowgroup">
+          <tr role="row">
+              <th role="columnheader" scope="col">類型</th>
+              <th role="columnheader" scope="col">內容</th>
+              <th role="columnheader" scope="col">嚴重度</th>
+              <th role="columnheader" scope="col">狀態</th>
+              <th role="columnheader" scope="col">負責人</th>
+              <th role="columnheader" scope="col">期限</th>
+          </tr>
+        </thead>
+        <tbody id="rows" role="rowgroup"></tbody>
+      </table>
+      <div id="none" class="card empty" hidden>
+        <p>沒有符合條件的項目。</p>
+        <button id="clear" type="button">清除條件</button>
+      </div>
+    </div>
+  </main>
+</body>
+</html>

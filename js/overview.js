@@ -2,10 +2,9 @@
 import { CONFIG } from './config.js';
 import { DIMENSIONS, workloads } from './health.js';
 import { LIGHTS, topIssues, topRisk } from './portfolio.js';
-import { MILESTONE, SUMMARY } from './rules.js';
+import { MILESTONE, SUMMARY, isOpen } from './rules.js';
 
 const SEVERITY = ['高', '中', '低'];
-const isOpen = (item) => !['已解決', '已決', '已關閉'].includes(item.status);
 const byDue = (a, b) => (a.due ?? Infinity) - (b.due ?? Infinity);
 
 // 已完成的專案另外算，不重複計入燈號
