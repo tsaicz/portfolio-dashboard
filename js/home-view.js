@@ -6,7 +6,7 @@ import { projectUrl } from './links.js';
 import { departments } from './portfolio.js';
 
 export const signedMoney = (n) => (n === 0 ? '0' : `${n > 0 ? '+' : '−'}${money(Math.abs(n))}`);
-const projectLink = (id, name, user) => `<a href="${esc(projectUrl(id, user))}">${esc(name)}</a>`;
+export const projectLink = (id, name, user) => `<a href="${esc(projectUrl(id, user))}">${esc(name)}</a>`;
 
 export function renderKpis(now, past) {
   const compare = (key) => {
@@ -141,7 +141,7 @@ export function renderRows(projects, user) {
 export const renderCount = (shown, total) =>
   shown === total ? `共 ${total} 個專案` : `符合條件的有 ${shown} 個，共 ${total} 個專案`;
 
-const list = (rows, empty) =>
+export const itemList = (rows, empty) =>
   rows.length ? `<ul class="items">${rows.map((r) => `<li>${r}</li>`).join('')}</ul>` : `<p class="muted">${empty}</p>`;
 const group = (title, count, body, unit = '項') =>
   `<h3>${title} <span class="muted">${count} ${unit}</span></h3>${body}`;
@@ -152,13 +152,13 @@ export function renderDecisionGroups({ mine, others }, today, nameOf, user) {
     ${d.because ? muted(`起因：${esc(d.because)}`) : ''}
     <span class="meta">${showDecider ? `<span>${muted('決策者')} ${esc(nameOf(d.deciderId))}</span>` : ''}<span>${muted('期限')} ${due(d.due, today)}</span></span>`;
   return (
-    group('等你決定', mine.length, list(mine.map(item(false)), '目前沒有等你決定的事。')) +
-    group('等其他人決定', others.length, list(others.map(item(true)), '沒有等其他人決定的事。'))
+    group('等你決定', mine.length, itemList(mine.map(item(false)), '目前沒有等你決定的事。')) +
+    group('等其他人決定', others.length, itemList(others.map(item(true)), '沒有等其他人決定的事。'))
   );
 }
 
 export function renderHighRisks(risks, today, nameOf, user) {
-  return list(
+  return itemList(
     risks.map((r) => `<strong>${esc(r.description)}</strong>
       <span>${projectLink(r.projectId, r.projectName, user)}</span>
       ${muted(`因應方式：${esc(r.response || '未填')}`)}
@@ -174,13 +174,13 @@ export function renderMilestones({ overdue, upcoming }, today, nameOf, config) {
   );
 }
 
-export function renderCross(issues, today, nameOf, departmentName, user) {
-  return list(
+export function renderCross(issues, today, nameOf, departmentName, user, empty = '沒有未解決的跨部門問題。') {
+  return itemList(
     issues.map((i) => `<strong>${esc(i.description)}</strong>
       <span>${projectLink(i.projectId, i.projectName, user)}</span>
       <span class="meta"><span>${muted('提出')} ${esc(departmentName(i.raisedBy))}</span><span>${muted('處理')} ${esc(departmentName(i.handledBy))}</span></span>
       <span class="meta"><span>${esc(i.status)}</span><span>${muted('負責人')} ${esc(nameOf(i.ownerId))}</span><span>${muted('期限')} ${due(i.due, today)}</span></span>`),
-    '沒有未解決的跨部門問題。',
+    empty,
   );
 }
 
@@ -188,7 +188,7 @@ export function renderChase({ stale, conflict, missing, overloaded }, nameOf, us
   const ask = (name) => `<span>${muted('找')} ${esc(name || '未填')}</span>`;
   const project = (p, text) => `<strong>${projectLink(p.id, p.name, user)}</strong><span>${text}</span>${ask(p.manager)}`;
   const card = (title, unit, rows, empty) =>
-    `<li class="card pad">${group(title, rows.length, list(rows, empty), unit)}</li>`;
+    `<li class="card pad">${group(title, rows.length, itemList(rows, empty), unit)}</li>`;
   return [
     card('太久沒更新', '個', stale.map((p) => project(p, esc(p.lastUpdate === null ? '還沒有任何進度紀錄' : `${p.daysSinceUpdate} 天沒更新`))), '都有按時更新。'),
     card('回報與燈號矛盾', '個', conflict.map((p) => project(p, `回報「${esc(p.reportedStatus)}」，系統是${p.light}燈`)), '回報與燈號一致。'),

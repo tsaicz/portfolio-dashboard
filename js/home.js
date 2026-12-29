@@ -6,6 +6,9 @@ import { portfolioAsOf } from './history.js';
 import * as overview from './overview.js';
 import { filterProjects, sortProjects } from './portfolio.js';
 import * as view from './home-view.js';
+import * as roles from './roles.js';
+import * as roleView from './roles-view.js';
+import { renderDependencies } from './detail-view.js';
 import { renderLightRows } from './html.js';
 
 const form = $('filters');
@@ -26,12 +29,11 @@ function updateList() {
 }
 
 // 依角色顯示並排列區塊。直接調整先後，鍵盤和報讀軟體的順序才會一致
-function applyLayout({ name, intro, sections }) {
+function applyLayout({ intro, sections }) {
   const content = $('content');
   const all = [...content.querySelectorAll('[data-section]')];
   for (const s of all) s.hidden = !sections.includes(s.dataset.section);
   for (const key of sections) content.append(all.find((s) => s.dataset.section === key));
-  content.dataset.layout = name;
   $('intro').textContent = intro;
 }
 
@@ -67,6 +69,17 @@ startPage('index.html', ({ data, extras, scope, today, nameOf, user }) => {
   $('milestones').innerHTML = view.renderMilestones(overview.milestoneItems(scope, today), today, nameOf, CONFIG);
   $('chase').innerHTML = view.renderChase(overview.chaseList(scope, extras, today), nameOf, userId);
   $('cross').innerHTML = view.renderCross(overview.crossDepartmentIssues(scope), today, nameOf, departmentName, userId);
+  $('people').innerHTML = roleView.renderPeople(roles.departmentPeople(scope, extras.users, today));
+  $('handling').innerHTML = view.renderCross(roles.handlingIssues(scope), today, nameOf, departmentName, userId, '沒有等你的部門處理的問題。');
+  $('mine').innerHTML = roleView.renderMine(sortProjects(scope.projects), today, userId);
+  $('update').innerHTML = roleView.renderUpdates(roles.updatesNeeded(scope, today), userId);
+  $('waiting').innerHTML = renderDependencies(roles.waitingBetweenProjects(scope, today), null);
+  $('tasks').innerHTML = roleView.renderTasks(roles.myTasks(scope, today), today, userId);
+  $('load').innerHTML = roleView.renderLoad(
+    roles.myLoad(scope, today),
+    nameOf(extras.departments.find((d) => d.id === user.departmentId)?.headId),
+  );
+  $('owned').innerHTML = roleView.renderOwned(roles.ownedItems(scope), today, userId);
   listed = sortProjects(scope.projects);
   $('department').innerHTML = view.renderDepartmentOptions(listed);
   form.reset();

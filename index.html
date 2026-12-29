@@ -23,7 +23,7 @@
         <ul id="kpis" class="kpis"></ul>
       </section>
 
-      <section data-section="health" class="s-health" aria-labelledby="health-title">
+      <section data-section="health" aria-labelledby="health-title">
         <h2 id="health-title">整體健康度</h2>
         <ul class="key muted">
           <li><span class="swatch red"></span>紅燈</li>
@@ -50,18 +50,18 @@
         </div>
       </section>
 
-      <section data-section="issues" class="s-issues" aria-labelledby="issues-title">
+      <section data-section="issues" aria-labelledby="issues-title">
         <h2 id="issues-title">本週最該處理的 3 件事</h2>
         <p class="muted">只看紅燈專案，依影響排序：卡住後續工作、里程碑延誤、超支、進度落後。同類問題先看快完工的。</p>
         <ol id="issues" class="issues"></ol>
       </section>
 
-      <section data-section="due" class="half s-due" aria-labelledby="due-title">
+      <section data-section="due" class="half" aria-labelledby="due-title">
         <h2 id="due-title">到期與里程碑</h2>
         <div id="due" class="card pad due"></div>
       </section>
 
-      <section data-section="budget" class="half s-budget" aria-labelledby="budget-title">
+      <section data-section="budget" class="half" aria-labelledby="budget-title">
         <h2 id="budget-title">預算概況</h2>
         <div id="budget" class="card pad"></div>
       </section>
@@ -92,7 +92,47 @@
         <div id="cross" class="card pad"></div>
       </section>
 
-      <section data-section="list" class="s-list" aria-labelledby="list-title">
+      <section data-section="people" class="half" aria-labelledby="people-title" hidden>
+        <h2 id="people-title">部門人力</h2>
+        <div id="people" class="card pad"></div>
+      </section>
+
+      <section data-section="handling" class="half" aria-labelledby="handling-title" hidden>
+        <h2 id="handling-title">等你的部門處理的問題</h2>
+        <div id="handling" class="card pad"></div>
+      </section>
+
+      <section data-section="mine" aria-labelledby="mine-title" hidden>
+        <h2 id="mine-title">你的專案</h2>
+        <ul id="mine" class="cards"></ul>
+      </section>
+
+      <section data-section="update" class="half" aria-labelledby="update-title" hidden>
+        <h2 id="update-title">需要更新或確認的事</h2>
+        <div id="update" class="card pad"></div>
+      </section>
+
+      <section data-section="waiting" class="half" aria-labelledby="waiting-title" hidden>
+        <h2 id="waiting-title">和其他專案互相等待</h2>
+        <div id="waiting" class="card pad"></div>
+      </section>
+
+      <section data-section="tasks" aria-labelledby="tasks-title" hidden>
+        <h2 id="tasks-title">你的工作</h2>
+        <ul id="tasks" class="cards"></ul>
+      </section>
+
+      <section data-section="load" class="half" aria-labelledby="load-title" hidden>
+        <h2 id="load-title">你的工作量</h2>
+        <div id="load" class="card pad"></div>
+      </section>
+
+      <section data-section="owned" class="half" aria-labelledby="owned-title" hidden>
+        <h2 id="owned-title">要你處理的問題與風險</h2>
+        <div id="owned" class="card pad"></div>
+      </section>
+
+      <section data-section="list" aria-labelledby="list-title">
         <h2 id="list-title">專案清單</h2>
         <p class="muted">燈號取「負責人回報」和「系統計算」中較嚴重的一個。</p>
         <form id="filters" class="filters">
