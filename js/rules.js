@@ -1,5 +1,5 @@
 // 進度、燈號與提醒的判斷。規則以 HANDOFF.md 為準，門檻在 config.js。
-import { CONFIG } from './config.js';
+import { CONFIG, STAGES } from './config.js';
 
 export const SUMMARY = '彙總';
 export const MILESTONE = '里程碑';
@@ -13,6 +13,12 @@ export const REPORTED_LIGHT = Object.freeze({ 正常: '綠', 有風險: '黃', �
 
 // 比較前先四捨五入到小數第 6 位
 const round6 = (n) => Math.round(n * 1e6) / 1e6;
+
+export const ALL_STAGES = ['未開始', ...STAGES.map(([, name]) => name).reverse(), '完成'];
+export function stageOf(actual) {
+  if (actual >= 1) return '完成';
+  return STAGES.find(([above]) => actual > above)?.[1] ?? '未開始';
+}
 
 export function plannedProgress(task, today) {
   const ratio = (today - task.start + 1) / (task.end - task.start + 1);

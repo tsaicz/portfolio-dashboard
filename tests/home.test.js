@@ -12,6 +12,7 @@ import {
 import { attention } from '../js/overview.js';
 import { extras, today } from './helpers.js';
 import * as view from '../js/home-view.js';
+import { renderHeader, renderNav } from '../js/shell-view.js';
 
 const read = (file) => readFileSync(new URL(`../${file}`, import.meta.url), 'utf8');
 const data = readDataset(
@@ -115,7 +116,7 @@ test('資料裡夾帶網頁語法時，只當成文字顯示', () => {
 });
 
 test('只用相對路徑，不載入外部網站的內容', () => {
-  const html = read('index.html');
+  const html = ['index.html', 'projects.html', 'project.html'].map(read).join('') + renderHeader() + renderNav('index.html', 'U01');
   const links = [...html.matchAll(/(?:src|href)="([^"]+)"/g)].map((m) => m[1]);
   assert.ok(links.length >= 3);
   for (const l of links) assert.doesNotMatch(l, /^(\/|https?:)/, l);
@@ -125,9 +126,12 @@ test('只用相對路徑，不載入外部網站的內容', () => {
   }
 });
 
-test('首頁程式用到的每個元素都存在於網頁中', () => {
-  const html = read('index.html');
-  for (const [, id] of read('js/home.js').matchAll(/\$\('([^']+)'\)/g)) {
-    assert.ok(html.includes(`id="${id}"`), id);
+test('每一頁的程式用到的元素都存在於網頁或共用頁首中', () => {
+  for (const [page, script] of [['index.html', 'home.js'], ['projects.html', 'directory.js'], ['project.html', 'detail.js']]) {
+    const html = read(page) + renderHeader();
+    assert.ok(html.includes(`src="js/${script}"`), page);
+    for (const [, id] of (read(`js/${script}`) + read('js/app.js')).matchAll(/\$\('([^']+)'\)/g)) {
+      assert.ok(html.includes(`id="${id}"`), `${page} ${id}`);
+    }
   }
 });

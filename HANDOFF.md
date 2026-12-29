@@ -10,7 +10,9 @@
 - 已改走 V2 展示版，原本的步驟 3 到 5 併入 V2 各階段，計畫見 docs/V2-Phase1-現況分析與改版計畫.md
 - 已完成（V2 Phase 2）：新增資料在 data/v2，角色規則在 js/access.js，歷史回溯在 js/history.js
 - 已完成（V2 Phase 3）：新版首頁。各區塊內容在 js/overview.js，畫面在 js/home-view.js，六項指標在 js/health.js。網址加 ?user=U32 可直接開某人的視角
-- 下一步：V2 Phase 4 專案目錄與詳細頁（首頁的專案名稱屆時要連過去）。每個階段完成後先給使用者看過再繼續
+- 已完成（V2 Phase 4）：專案目錄 projects.html（搜尋篩選在 js/search.js）、專案詳細頁 project.html?id=P06（內容在 js/project.js，畫面在 js/detail-view.js）。每頁共用的載入、頁首與視角切換在 js/app.js；新頁面加進 js/shell-view.js 的 PAGES 就會出現在導覽
+- 專案階段依進度區間判斷，門檻在 js/config.js。部門篩選：目錄頁含參與部門，首頁只看主責部門
+- 下一步：V2 Phase 5 時程、風險、問題。甘特圖只供查看。每個階段完成後先給使用者看過再繼續
 - 版本紀錄（git）只在本機：main 是 V2 改版前的可用版本，v2 是目前進度。提交用的是代用名稱，上傳前要先問使用者想用的名稱
 - 尚未開始：GitHub 儲存庫、Google 登入
 

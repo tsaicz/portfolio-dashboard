@@ -54,6 +54,7 @@ export function progressGaps(projects) {
   return [...projects]
     .sort((a, b) => b.behind - a.behind)
     .map((p) => ({
+      id: p.id,
       name: p.name,
       behind: p.behind,
       level: p.reasons.find((r) => r.code === 'behind')?.level ?? null,

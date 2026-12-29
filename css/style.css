@@ -28,7 +28,9 @@ body {
 }
 h1, h2, h3, p, ul, ol, dl, dd { margin: 0; }
 ul, ol { padding: 0; list-style: none; }
-h1 { font-size: 22px; line-height: 1.3; }
+h1 { font-size: 26px; line-height: 1.3; }
+a { color: inherit; text-decoration: underline; text-decoration-color: var(--violet); text-decoration-thickness: 2px; text-underline-offset: 4px; }
+a:hover { color: var(--ice); }
 h2 { font-size: 20px; line-height: 1.4; }
 h3 { font-size: 17px; line-height: 1.4; }
 main { max-width: 1240px; margin: 0 auto; padding: 16px 24px 64px; }
@@ -42,12 +44,16 @@ section { margin-top: 40px; }
 .icon.green { fill: var(--green); }
 .num { font-variant-numeric: tabular-nums; }
 
-select, button { min-height: 40px; max-width: 100%; padding: 0 12px; font: inherit; color: var(--ink); background: var(--solid); border: 1px solid var(--control); border-radius: 6px; }
+select, button, input[type="search"] { min-height: 40px; max-width: 100%; padding: 0 12px; font: inherit; color: var(--ink); background: var(--solid); border: 1px solid var(--control); border-radius: 6px; }
 button, summary { cursor: pointer; }
 :focus-visible, fieldset input:focus-visible + span { outline: 3px solid var(--ice); outline-offset: 2px; }
 
 .top { position: sticky; top: 0; z-index: 5; background: rgba(16, 22, 42, 0.86); backdrop-filter: blur(14px); border-bottom: 1px solid var(--line); }
 .top-inner { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 24px; max-width: 1240px; margin: 0 auto; padding: 10px 24px; }
+.brand strong { margin-right: 8px; font-size: 18px; }
+nav { display: flex; gap: 4px; margin-right: auto; }
+nav a { display: grid; place-items: center; min-height: 40px; padding: 0 12px; border-radius: 6px; text-decoration: none; }
+nav a[aria-current] { background: var(--track); font-weight: 600; }
 .tools { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; }
 .notice { position: relative; }
 .notice summary { display: flex; align-items: center; gap: 8px; min-height: 40px; padding: 0 12px; border: 1px solid var(--control); border-radius: 6px; background: var(--solid); list-style: none; }
@@ -92,7 +98,7 @@ button, summary { cursor: pointer; }
 .late, .over { color: var(--red); font-size: 14px; white-space: nowrap; }
 .note { display: inline-block; margin: 4px 6px 0 0; padding: 0 8px; font-size: 14px; border: 1px solid var(--control); border-radius: 4px; }
 
-.pair { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 24px; align-items: start; }
+.pair { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 24px; align-items: start; row-gap: 0; }
 .pair .card { margin-top: 12px; padding: 20px; }
 .due h3:not(:first-child) { margin-top: 20px; }
 .due-row { display: grid; grid-template-columns: 4em 1fr auto; gap: 12px; padding: 10px 0; border-bottom: 1px solid var(--line); }
@@ -147,6 +153,55 @@ fieldset input:focus-visible + span { position: relative; z-index: 1; }
 .issues .empty { grid-column: 1 / -1; margin: 0; }
 .empty button { margin-top: 12px; }
 
+.search { display: grid; grid-template-columns: 1.8fr repeat(4, 1fr); gap: 12px; margin-top: 20px; }
+.search label { display: grid; gap: 4px; min-width: 0; font-size: 14px; color: var(--muted); }
+.search input, .search select { width: 100%; font-size: 16px; }
+.search ::placeholder { color: var(--muted); opacity: 1; }
+.list-head { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 16px; margin-top: 12px; }
+.list-head .legend { margin: 0; }
+.why { display: block; font-weight: 400; font-size: 15px; }
+.c-dept .muted { display: block; }
+.c-stage, .c-manager { white-space: nowrap; }
+
+.intro { margin-top: 20px; }
+.title-row { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 16px; }
+.facts { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 12px 20px; margin-top: 16px; }
+.facts dt { color: var(--muted); font-size: 14px; }
+.intro-progress { max-width: 520px; margin-top: 12px; }
+.pad { padding: 20px; }
+section > .pad { margin-top: 12px; }
+.pair > section { min-width: 0; }
+.verdicts li { display: grid; grid-template-columns: 7em 1fr auto; align-items: center; gap: 8px; padding: 6px 0; }
+.verdicts li:last-child { margin-top: 4px; padding-top: 10px; border-top: 1px solid var(--line); }
+.reasons { margin: 12px 0; padding-top: 8px; border-top: 1px solid var(--line); }
+.reasons li { display: flex; gap: 10px; padding: 6px 0; }
+.reasons .icon { margin-top: 6px; }
+.reasons .muted { display: block; }
+.health li { display: grid; grid-template-columns: 4em 5em 1fr; gap: 8px; padding: 8px 0; }
+.health li + li, .items li + li, .logs li + li { border-top: 1px solid var(--line); }
+.health-text { overflow-wrap: anywhere; }
+.plain { width: 100%; border-collapse: collapse; }
+.plain th, .plain td { padding: 8px 16px 8px 0; text-align: left; white-space: nowrap; border-top: 1px solid var(--line); }
+.plain thead th { border: 0; padding-top: 0; font-size: 14px; font-weight: 400; color: var(--muted); }
+.plain tbody th { font-weight: 400; font-variant-numeric: tabular-nums; }
+.plain .num { text-align: right; padding-right: 0; padding-left: 16px; }
+.tasks .t-name { padding-left: calc(12px + var(--depth) * 20px); min-width: 210px; font-weight: 400; }
+.tasks .summary { background: var(--track); }
+.tasks .summary .t-name { font-weight: 600; }
+.t-owner, .t-dates { white-space: nowrap; }
+.t-dates { font-variant-numeric: tabular-nums; font-size: 15px; }
+.t-dates .muted, .t-state > span:not(.note) { display: block; }
+.late-text { color: var(--red); }
+.tasks summary { color: var(--ice); font-size: 14px; }
+.updates li { display: grid; padding: 6px 0; font-size: 14px; }
+.items li, .logs li { display: grid; gap: 2px; padding: 12px 0; overflow-wrap: anywhere; }
+.items li:first-child, .logs li:first-child { padding-top: 0; }
+.items li:last-child, .logs li:last-child { padding-bottom: 0; }
+.meta { display: flex; flex-wrap: wrap; gap: 0 16px; font-size: 15px; }
+.date { white-space: nowrap; }
+.missing { margin-top: 24px; }
+.missing p { margin-top: 8px; }
+
 @media (prefers-reduced-motion: no-preference) {
   .bar-fill, .gap-fill { transform-origin: left; animation: grow 0.5s ease-out; }
   @keyframes grow { from { transform: scaleX(0); } }
@@ -164,6 +219,15 @@ fieldset input:focus-visible + span { position: relative; z-index: 1; }
   .projects tbody td, .projects tbody th { min-width: 0; padding: 0; border: 0; }
   .c-light, .c-name, .c-why, .projects .c-progress { grid-column: 1 / -1; width: auto; }
   .cell-label { display: block; font-size: 14px; color: var(--muted); }
+  .search { grid-template-columns: 1fr 1fr; }
+  .search .wide { grid-column: 1 / -1; }
+  .projects.tasks .t-name { grid-column: 1 / -1; padding-left: calc(var(--depth) * 12px); }
+  .t-state { order: 1; }
+  .t-dates, .projects.tasks .c-progress { order: 2; grid-column: 1 / -1; }
+  .projects.tasks tbody tr { margin-top: 8px; padding: 12px 16px; }
+  .projects.tasks tbody td:empty { display: none; }
+  .t-dates { white-space: normal; }
+  .t-dates .muted { display: inline; margin-left: 8px; }
 }
 
 /* 手機：數量之後先看最該處理的事，再看到期、預算，最後才是統計 */
@@ -171,6 +235,8 @@ fieldset input:focus-visible + span { position: relative; z-index: 1; }
   main { padding: 12px 16px 48px; }
   .top { position: static; }
   .top-inner { padding: 12px 16px; }
+  nav { width: 100%; }
+  nav a { flex: 1; }
   .tools { display: grid; grid-template-columns: auto minmax(0, 1fr); width: 100%; }
   .notice { grid-column: 1 / -1; }
   .notice ul { position: fixed; inset: auto 16px 16px; width: auto; }
@@ -195,6 +261,9 @@ fieldset input:focus-visible + span { position: relative; z-index: 1; }
   .due-row { grid-template-columns: 3.5em 1fr; gap: 0 8px; }
   .due-date { grid-column: 2; text-align: left; }
   .due-date span { display: inline; }
+  .health li { grid-template-columns: 4em 1fr; }
+  .health-text { grid-column: 1 / -1; }
+  .search { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
   .filters { display: grid; grid-template-columns: auto minmax(0, 1fr); }
   .filters fieldset, #count { grid-column: 1 / -1; margin-left: 0; }
   fieldset label { flex: 1; }

@@ -24,14 +24,19 @@ export function workloads(allocations, day) {
   return total;
 }
 
-function resourceLevel(project, allocations, loads, day, config) {
+function resourceLoad(project, allocations, loads, day, config) {
   const people = allocations.filter(
     (a) => a.projectId === project.id && a.start <= day && day <= a.end,
   );
-  if (!people.length) return null;
-  const highest = Math.max(...people.map((a) => loads.get(a.userId)));
-  if (highest >= config.resourceRed) return '紅';
-  return highest > config.resourceYellow ? '黃' : '綠';
+  if (!people.length) return { people: 0, overloaded: 0, highest: 0, level: null };
+  const totals = people.map((a) => loads.get(a.userId));
+  const highest = Math.max(...totals);
+  return {
+    people: people.length,
+    overloaded: totals.filter((t) => t > config.resourceYellow).length,
+    highest,
+    level: highest >= config.resourceRed ? '紅' : highest > config.resourceYellow ? '黃' : '綠',
+  };
 }
 
 export function withHealth(projects, allocations, day, config = CONFIG) {
@@ -41,13 +46,15 @@ export function withHealth(projects, allocations, day, config = CONFIG) {
       worst(['綠', ...p.reasons.filter((r) => codes.includes(r.code)).map((r) => r.level)]);
     const milestones = p.tasks.filter((t) => t.type === MILESTONE);
     const milestoneLate = milestones.some((t) => t.lateDays > 0) ? '黃' : '綠';
+    const load = resourceLoad(p, allocations, loads, day, config);
     return {
       ...p,
+      load, // 只有人數與最高比例，不含姓名
       health: {
         schedule: from('behind', 'blocked', 'late'),
         budget: p.budget === null || p.forecast === null ? null : from('overrun'),
         milestone: milestones.length ? worst([milestoneLate, from('milestone')]) : null,
-        resource: resourceLevel(p, allocations, loads, day, config),
+        resource: load.level,
         scope: null, // 目前沒有範圍變更的資料
         freshness: from('stale'),
       },

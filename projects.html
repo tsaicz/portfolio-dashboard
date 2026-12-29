@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="dark">
+  <meta name="theme-color" content="#0a0f1c">
+  <meta name="description" content="一眼看出哪些專案快出事、為什麼、該先處理哪一個。示範資料全為虛構。">
+  <title>專案目錄｜專案組合儀表板</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="css/style.css">
+  <script type="module" src="js/directory.js"></script>
+</head>
+<body>
+  <header id="top" class="top"></header>
+  <main>
+    <h1>專案目錄</h1>
+    <p class="demo">展示用網站，公司、人名與資料全為虛構。切換視角只是示範各角色會看到什麼，不是真正的權限管制。</p>
+    <p id="loading" role="status">載入中。如果一直停在這裡，請用網址開啟，不要直接點兩下檔案。</p>
+    <div id="content" hidden>
+      <form id="search" class="search" role="search">
+        <label class="wide"><span>搜尋</span><input type="search" name="q" autocomplete="off" placeholder="專案名稱、編號、部門或專案經理"></label>
+        <label><span>部門（主責或參與）</span><select id="department" name="department"></select></label>
+        <label><span>專案經理</span><select id="manager" name="manager"></select></label>
+        <label><span>燈號</span><select name="light">
+          <option value="">全部燈號</option><option value="紅">紅燈</option><option value="黃">黃燈</option><option value="綠">綠燈</option>
+        </select></label>
+        <label><span>階段</span><select id="stage" name="stage"></select></label>
+      </form>
+      <div class="list-head">
+        <p class="legend muted" aria-hidden="true"><span class="key-fill"></span>實際進度 <span class="key-plan"></span>預計進度</p>
+        <p id="count" class="muted" role="status"></p>
+      </div>
+      <table id="table" class="projects" role="table" aria-label="專案">
+        <thead role="rowgroup">
+          <tr role="row">
+              <th role="columnheader" scope="col">燈號</th>
+              <th role="columnheader" scope="col">專案</th>
+              <th role="columnheader" scope="col">部門</th>
+              <th role="columnheader" scope="col">專案經理</th>
+              <th role="columnheader" scope="col">階段</th>
+              <th role="columnheader" scope="col">進度</th>
+              <th role="columnheader" scope="col">計畫完工</th>
+          </tr>
+        </thead>
+        <tbody id="rows" role="rowgroup"></tbody>
+      </table>
+      <div id="none" class="card empty" hidden>
+        <p>沒有符合條件的專案。</p>
+        <button id="clear" type="button">清除條件</button>
+      </div>
+    </div>
+  </main>
+</body>
+</html>

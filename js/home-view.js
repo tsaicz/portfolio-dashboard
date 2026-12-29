@@ -1,38 +1,12 @@
 // 首頁的 HTML。只負責呈現，不做判斷。
-import { ROLES } from './access.js';
 import { formatDate } from './dates.js';
 import { describeReason, money, percent } from './describe.js';
-import { LIGHT, badge, esc, icon } from './html.js';
-import { LIGHTS, departments } from './portfolio.js';
+import { LIGHT, badge, due, esc, icon, muted, progress } from './html.js';
+import { projectUrl } from './links.js';
+import { departments } from './portfolio.js';
 
-const muted = (text) => `<span class="muted">${text}</span>`;
-const signedMoney = (n) => (n === 0 ? '0' : `${n > 0 ? '+' : '−'}${money(Math.abs(n))}`);
-
-export function renderUserOptions(users) {
-  return Object.keys(ROLES)
-    .map((role) => {
-      const people = users.filter((u) => u.role === role);
-      const options = people
-        .map((u) => `<option value="${esc(u.id)}">${esc(u.role)}：${esc(u.name)}</option>`)
-        .join('');
-      return people.length ? `<optgroup label="${esc(role)}">${options}</optgroup>` : '';
-    })
-    .join('');
-}
-
-export function renderNotifications(logs, nameOf) {
-  if (!logs.length) return '<li class="muted">最近 7 天沒有更新。</li>';
-  const show = (log, value) =>
-    log.field === '預估完工花費' && value !== '' ? money(Number(value)) : value || '空白';
-  return logs
-    .map(
-      (l) => `<li>${muted(formatDate(l.date))}
-        <strong>${esc(l.title)}</strong>
-        <span>${esc(nameOf(l.userId))}把${esc(l.field)}從「${esc(show(l, l.before))}」改成「${esc(show(l, l.after))}」</span>
-        ${muted(`原因：${esc(l.reason)}`)}</li>`,
-    )
-    .join('');
-}
+export const signedMoney = (n) => (n === 0 ? '0' : `${n > 0 ? '+' : '−'}${money(Math.abs(n))}`);
+const projectLink = (id, name, user) => `<a href="${esc(projectUrl(id, user))}">${esc(name)}</a>`;
 
 export function renderKpis(now, past) {
   const compare = (key) => {
@@ -48,45 +22,24 @@ export function renderKpis(now, past) {
   return tile('total', '專案總數', 'total') + light('綠') + light('黃') + light('紅') + tile('finished', '已完成');
 }
 
-export function renderLightRows(rows) {
-  return rows
-    .map(({ name, counts }) => {
-      const parts = [...LIGHTS, '無'].filter((l) => counts[l]);
-      const words = parts.map((l) => `${l === '無' ? '無資料' : `${l}燈`} ${counts[l]}`).join('、');
-      return `<li class="light-row"><span>${esc(name)}</span>
-        <span class="segments" aria-hidden="true">${parts
-          .map((l) => `<span class="segment ${l === '無' ? 'none' : LIGHT[l].cls}" style="flex-grow:${counts[l]}">${counts[l]}</span>`)
-          .join('')}</span>
-        <span class="sr-only">${words}</span></li>`;
-    })
-    .join('');
-}
-
 const GAP_SCALE = 0.25; // 橫條滿格代表落後 25 個百分點
-export function renderGaps(rows) {
+export function renderGaps(rows, user) {
   return rows
-    .map(({ name, behind, level }) => {
+    .map(({ id, name, behind, level }) => {
       const width = Math.min(1, Math.max(0, behind) / GAP_SCALE) * 100;
       const points = Math.round(Math.abs(behind) * 1000) / 10;
       const label = points === 0 ? '相同' : `${behind > 0 ? '落後' : '超前'} ${points}`;
-      return `<li class="gap-row"><span>${esc(name)}</span>
+      return `<li class="gap-row"><span>${projectLink(id, name, user)}</span>
         <span class="gap-track" aria-hidden="true"><span class="gap-fill ${level ? LIGHT[level].cls : ''}" style="width:${width}%"></span></span>
         <span class="num">${label}</span></li>`;
     })
     .join('');
 }
 
-const due = (day, today) => {
-  if (day === null) return '未設定';
-  const left = day - today;
-  const words = left < 0 ? `已逾期 ${-left} 天` : left === 0 ? '今天' : `還有 ${left} 天`;
-  return `${formatDate(day)} <span class="${left < 0 ? 'late' : 'muted'}">${words}</span>`;
-};
-
 export const attentionTitle = (count) =>
   count ? `本週最該處理的 ${count} 件事` : '本週最該處理的事';
 
-export function renderAttention(items, today, nameOf) {
+export function renderAttention(items, today, nameOf, user) {
   if (!items.length) return '<li class="card empty">你看得到的專案中，目前沒有紅燈。</li>';
   const row = (label, value) => `<div><dt>${label}</dt><dd>${value}</dd></div>`;
   return items
@@ -98,7 +51,7 @@ export function renderAttention(items, today, nameOf) {
         affects.length && `拖到${affects.map((n) => `「${n}」`).join('、')}`,
       ].filter(Boolean);
       return `<li class="card issue">
-        <h3>${esc(p.name)}</h3>
+        <h3>${projectLink(p.id, p.name, user)}</h3>
         <p class="issue-main">${esc(describeReason(p, code))}</p>
         ${others.length ? `<p>另外，${others.map((r) => esc(describeReason(p, r.code))).join('；')}</p>` : ''}
         ${p.reminders.includes('回報與數字矛盾') ? '<p><span class="note">負責人回報「正常」，與燈號矛盾</span></p>' : ''}
@@ -160,18 +113,7 @@ export function renderDepartmentOptions(projects) {
     .join('')}`;
 }
 
-function progress(p) {
-  const points = Math.round(Math.abs(p.behind) * 1000) / 10;
-  const gap = points === 0 ? '與預計相同' : `${p.behind > 0 ? '落後' : '超前'} ${points} 個百分點`;
-  return `<div class="bar" aria-hidden="true">
-      <span class="bar-fill" style="width:${p.actual * 100}%"></span>
-      <span class="bar-plan" style="left:${p.planned * 100}%"></span>
-    </div>
-    <span class="figures">實際 ${percent(p.actual)}${muted(`預計 ${percent(p.planned)}`)}</span>
-    <span class="figures">${gap}</span>`;
-}
-
-export function renderRows(projects) {
+export function renderRows(projects, user) {
   return projects
     .map((p) => {
       const conflict = p.reminders.includes('回報與數字矛盾');
@@ -181,7 +123,7 @@ export function renderRows(projects) {
       const reasons = ordered.map((r) => `<li>${esc(describeReason(p, r.code))}</li>`).join('');
       return `<tr role="row">
         <td role="cell" class="c-light">${badge(p.overall)}</td>
-        <th role="rowheader" scope="row" class="c-name">${esc(p.name)}
+        <th role="rowheader" scope="row" class="c-name">${projectLink(p.id, p.name, user)}
           ${muted(`${esc(p.department || '未填部門')}・${esc(p.manager || '未填負責人')}`)}</th>
         <td role="cell" class="c-why">${reasons ? `<ul>${reasons}</ul>` : muted('沒有異常')}
           ${notes.map((n) => `<span class="note">${esc(n)}</span>`).join('')}</td>

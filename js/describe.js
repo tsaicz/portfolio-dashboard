@@ -1,4 +1,5 @@
 // 把判斷結果寫成一般人看得懂的句子。
+import { CONFIG } from './config.js';
 import { MILESTONE } from './rules.js';
 
 const oneDecimal = (n) => String(Math.round(n * 10) / 10);
@@ -44,4 +45,55 @@ const DESCRIBE = {
   reported: (p) => `負責人回報「${p.reportedStatus}」，系統還沒有偵測到紅燈原因`,
 };
 
+// 這個原因依據的規則，門檻取自設定
+export function ruleOf(code, c = CONFIG) {
+  return {
+    milestone: `里程碑延誤超過 ${c.milestoneLateRedDays} 天是紅燈`,
+    behind: `落後達 ${oneDecimal(c.behindYellow * 100)} 個百分點是黃燈，達 ${oneDecimal(c.behindRed * 100)} 是紅燈`,
+    blocked: '逾期的工作卡住還沒完成的後續工作，是紅燈',
+    overrun: `預估超過預算是黃燈，超過達 ${percent(c.overrunRed)} 是紅燈`,
+    stale: `超過 ${c.staleYellowDays} 天沒更新是黃燈`,
+    incomplete: '負責人、回報狀態、預算或預估花費空白，是黃燈',
+    late: '有工作或里程碑逾期，是黃燈',
+    reported: '最終燈號取負責人回報與系統計算中較嚴重的一個',
+  }[code];
+}
+
 export const describeReason = (project, code) => DESCRIBE[code](project);
+
+// 六項健康度各自的說明
+export function describeHealth(p, key) {
+  const said = (...codes) =>
+    p.reasons
+      .filter((r) => codes.includes(r.code))
+      .map((r) => describeReason(p, r.code))
+      .join('；');
+  switch (key) {
+    case 'schedule': {
+      const points = oneDecimal(Math.abs(p.behind) * 100);
+      const fine = p.behind > 0 ? `落後 ${points} 個百分點，還在容許範圍` : '沒有落後';
+      return said('behind', 'blocked', 'late') || fine;
+    }
+    case 'budget':
+      if (p.health.budget === null) return '預算或預估花費還沒填';
+      return said('overrun') || '預估沒有超過預算';
+    case 'milestone': {
+      if (p.health.milestone === null) return '沒有設定里程碑';
+      const behind = p.tasks.filter((t) => t.type === MILESTONE && t.lateDays > 0);
+      return behind.length ? late(behind) : '沒有延誤的里程碑';
+    }
+    case 'resource': {
+      const { people, overloaded, highest } = p.load;
+      if (!people) return '目前沒有人力資料';
+      return overloaded
+        ? `${people} 人中有 ${overloaded} 人的總工作量超過 100%，最高 ${percent(highest)}`
+        : `${people} 人的總工作量都沒有超過 100%`;
+    }
+    case 'freshness':
+      if (p.finished) return '專案已完成，不需要再更新';
+      if (p.lastUpdate === null) return '還沒有任何進度紀錄';
+      return p.daysSinceUpdate ? `最近一次更新是 ${p.daysSinceUpdate} 天前` : '今天有更新';
+    default:
+      return '還沒有這項資料';
+  }
+}

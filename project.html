@@ -1,0 +1,85 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="dark">
+  <meta name="theme-color" content="#0a0f1c">
+  <meta name="description" content="一眼看出哪些專案快出事、為什麼、該先處理哪一個。示範資料全為虛構。">
+  <title>專案｜專案組合儀表板</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="css/style.css">
+  <script type="module" src="js/detail.js"></script>
+</head>
+<body>
+  <header id="top" class="top"></header>
+  <main>
+    <p class="demo">展示用網站，公司、人名與資料全為虛構。切換視角只是示範各角色會看到什麼，不是真正的權限管制。</p>
+    <p id="loading" role="status">載入中。如果一直停在這裡，請用網址開啟，不要直接點兩下檔案。</p>
+    <div id="content" hidden>
+      <div id="missing" class="missing" hidden></div>
+      <div id="detail">
+        <div id="intro" class="intro"></div>
+        <div class="pair">
+        <section aria-labelledby="why-title">
+          <h2 id="why-title">為什麼是這個燈號</h2>
+          <div id="why" class="card pad"></div>
+        </section>
+        <section aria-labelledby="health-title">
+          <h2 id="health-title">六項健康度</h2>
+          <ul id="health" class="card pad health"></ul>
+        </section>
+        </div>
+        <section aria-labelledby="history-title">
+          <h2 id="history-title">燈號變化</h2>
+          <p class="muted">每週重算一次。更早的進度紀錄不完整，所以不列出。</p>
+          <div class="card pad scroll" tabindex="0" role="region" aria-labelledby="history-title"><table class="plain">
+            <thead><tr><th scope="col">日期</th><th scope="col">燈號</th><th scope="col">系統判定的原因</th><th scope="col">負責人回報</th><th scope="col" class="num">實際</th><th scope="col" class="num">預計</th></tr></thead>
+            <tbody id="history"></tbody>
+          </table></div>
+        </section>
+        <section aria-labelledby="tasks-title">
+          <h2 id="tasks-title">工作項目</h2>
+          <p class="legend muted" aria-hidden="true"><span class="key-fill"></span>實際進度 <span class="key-plan"></span>預計進度</p>
+          <table class="projects tasks" role="table" aria-labelledby="tasks-title">
+            <thead role="rowgroup"><tr role="row">
+              <th role="columnheader" scope="col">工作</th>
+              <th role="columnheader" scope="col">負責人</th>
+              <th role="columnheader" scope="col">計畫日期</th>
+              <th role="columnheader" scope="col">進度</th>
+              <th role="columnheader" scope="col">狀態</th>
+            </tr></thead>
+            <tbody id="tasks" role="rowgroup"></tbody>
+          </table>
+        </section>
+        <div class="pair">
+        <section aria-labelledby="issues-title">
+          <h2 id="issues-title">問題</h2>
+          <div id="issues" class="card pad"></div>
+        </section>
+        <section aria-labelledby="decisions-title">
+          <h2 id="decisions-title">決策</h2>
+          <div id="decisions" class="card pad"></div>
+        </section>
+        <section aria-labelledby="risks-title">
+          <h2 id="risks-title">風險</h2>
+          <div id="risks" class="card pad"></div>
+        </section>
+        <section aria-labelledby="dependencies-title">
+          <h2 id="dependencies-title">和其他專案的關係</h2>
+          <div id="dependencies" class="card pad"></div>
+        </section>
+        <section aria-labelledby="money-title">
+          <h2 id="money-title">預算</h2>
+          <div id="money" class="card pad"></div>
+        </section>
+        <section aria-labelledby="logs-title">
+          <h2 id="logs-title">更新紀錄</h2>
+          <ul id="logs" class="card pad logs"></ul>
+        </section>
+        </div>
+      </div>
+    </div>
+  </main>
+</body>
+</html>

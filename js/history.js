@@ -32,8 +32,8 @@ export function lightHistory(data, logs, projectId, days, config) {
   return days.flatMap((day) =>
     portfolioAsOf(data, logs, day, config)
       .filter((p) => p.id === projectId)
-      .map(({ light, reasons, reportedStatus, planned, actual }) => ({
-        day, light, reasons, reportedStatus, planned, actual,
+      .map(({ light, overall, reasons, reportedStatus, planned, actual }) => ({
+        day, light, overall, reasons, reportedStatus, planned, actual,
       })),
   );
 }

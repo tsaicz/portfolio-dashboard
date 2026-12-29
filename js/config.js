@@ -19,6 +19,14 @@ export const CONFIG = Object.freeze({
   priorityOrder: Object.freeze(['blocked', 'milestone', 'overrun', 'behind', 'reported']),
 });
 
+// 進度區間代表的階段：進度「超過」下限就屬於該階段，全部完成另外判斷
+export const STAGES = Object.freeze([
+  [0.75, '收尾'],
+  [0.5, '大致成形'],
+  [0.25, '製作中'],
+  [0, '剛啟動'],
+]);
+
 // 示範資料是以這一天為「今天」編寫的。
 export const DEMO_BASE_DATE = '2026-12-29';
 

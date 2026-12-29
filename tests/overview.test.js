@@ -11,7 +11,11 @@ import { portfolioAsOf } from '../js/history.js';
 import { evaluatePortfolio, worst } from '../js/rules.js';
 import { sortProjects, topIssues } from '../js/portfolio.js';
 import * as o from '../js/overview.js';
-import * as view from '../js/home-view.js';
+import * as home from '../js/home-view.js';
+import * as shell from '../js/shell-view.js';
+import { renderLightRows } from '../js/html.js';
+
+const view = { ...home, ...shell, renderLightRows };
 
 const healthy = withHealth(projects, extras.allocations, today);
 const as = (name) => scopeFor(extras.users.find((u) => u.name === name), healthy, extras);
