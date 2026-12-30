@@ -18,8 +18,8 @@
 - 已完成（V2 Phase 6）：人力與預算 resources.html（計算在 js/resources.js）、週報 report.html（內容在 js/report.js，網頁、列印與純文字共用同一份結果，並沿用首頁的計算）、匯入與匯出 data.html（檢查規則在 js/import.js，匯出在 js/export.js）
 - 匯入：projects、wbs、weekly_progress、risks 四個 CSV 必填，data/v2 的檔案可省略，沒有使用者檔時只有一個看全部的視角。資料放在瀏覽器的 sessionStorage，關掉分頁就清除。匯入的資料沒有過去紀錄，所以不顯示燈號變化與上週比較
 - 完整資料只有高階主管與 PMO 視角可以下載；總表與追蹤清單依視角篩選
-- 進行中（V2 Phase 7）：作品說明 about.html、README.md、上線前檢查 tests/release.test.js 已完成。9 頁在 Chrome 與 Edge、320 到 1240 寬度檢查過。還沒做：上傳 GitHub Pages、真正的手機、Safari、Firefox
-- 使用者 2026-12-30 同意公開整個專案，GitHub 帳號 tsaicz、儲存庫 portfolio-dashboard，預計網址 https://tsaicz.github.io/portfolio-dashboard/
+- 已上線（V2 Phase 7，2026-12-30）：https://tsaicz.github.io/portfolio-dashboard/ ，GitHub Pages 使用 main 分支的根目錄，推送 main 就會更新網站。作品說明 about.html、README.md、上線前檢查 tests/release.test.js。正式網址已用內建瀏覽器檢查全部 9 頁，上線前也用 Chrome 與 Edge 檢查過。還沒測：真正的手機、Safari、Firefox
+- 使用者 2026-12-30 同意公開整個專案，GitHub 帳號 tsaicz、儲存庫 portfolio-dashboard，網址 https://tsaicz.github.io/portfolio-dashboard/
 - 版本紀錄（git）：main 是上線版本，before-v2 是 V2 改版前的可用版本（只在本機）。提交名稱用 tsaicz 與 GitHub 隱藏信箱
 - 尚未開始：Google 登入
 
