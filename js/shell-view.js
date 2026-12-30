@@ -13,6 +13,7 @@ export const PAGES = [
   ['resources.html', '人力與預算'],
   ['report.html', '週報'],
   ['data.html', '匯入與匯出'],
+  ['about.html', '作品說明'],
 ];
 
 export function renderNav(current, user) {

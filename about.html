@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="dark">
+  <meta name="theme-color" content="#0a0f1c">
+  <meta name="description" content="一眼看出哪些專案快出事、為什麼、該先處理哪一個。示範資料全為虛構。">
+  <title>作品說明｜專案組合儀表板</title>
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="作品說明｜專案組合儀表板">
+  <meta property="og:description" content="一眼看出哪些專案快出事、為什麼、該先處理哪一個。示範資料全為虛構。">
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="css/style.css">
+  <script type="module" src="js/about-page.js"></script>
+</head>
+<body>
+  <header id="top" class="top"></header>
+  <main>
+    <h1>作品說明</h1>
+    <p class="demo">展示用網站，公司、人名與資料全為虛構。切換視角只是示範各角色會看到什麼，不是真正的權限管制。</p>
+    <p id="loading" role="status">載入中。如果一直停在這裡，請用網址開啟，不要直接點兩下檔案。</p>
+    <div id="content" class="prose" hidden>
+      <p class="r-lead">讓主管一眼看出哪些專案快出事、為什麼、該先處理哪一個。</p>
+
+      <section aria-labelledby="tour-title">
+        <h2 id="tour-title">3 分鐘導覽</h2>
+        <ol id="tour" class="tour"></ol>
+      </section>
+
+      <section aria-labelledby="problem-title">
+        <h2 id="problem-title">要解決的問題</h2>
+        <p>專案一多，主管常常到延誤之後才知道出事。原因通常有三個：</p>
+        <ul class="points">
+          <li><strong>回報太樂觀。</strong>負責人說正常，數字卻已經落後。</li>
+          <li><strong>只有燈號，沒有原因。</strong>看到紅燈，還是不知道該找誰、做什麼。</li>
+          <li><strong>影響看不出來。</strong>一個專案的延誤，可能正在拖住另一個部門的專案。</li>
+        </ul>
+      </section>
+
+      <section aria-labelledby="rules-title">
+        <h2 id="rules-title">燈號怎麼判斷</h2>
+        <p>符合任何一項就會變燈，每個燈號都會列出原因。這些門檻集中在一個設定檔，可以依公司的標準調整。</p>
+        <ul id="rules" class="points"></ul>
+      </section>
+
+      <section aria-labelledby="choices-title">
+        <h2 id="choices-title">重要的取捨</h2>
+        <dl class="choices">
+          <div><dt>回報和計算都保留</dt><dd>負責人的回報和系統計算不一致時，兩個都顯示，燈號採用較嚴重的一個。矛盾本身就是需要追問的訊號。</dd></div>
+          <div><dt>先處理會拖累別人的</dt><dd>最該處理的 3 件事，依「卡住後續工作、里程碑延誤、超支、落後」排序，而不是只看落後多少。</dd></div>
+          <div><dt>看預估，不等花完</dt><dd>超支用「預估完工花費」判斷，還來得及調整時就會提醒。</dd></div>
+          <div><dt>沒有資料就說沒有</dt><dd>缺少的指標顯示「無資料」，不當成正常。</dd></div>
+          <div><dt>不同角色看不同重點</dt><dd>高階主管看要決定的事，PMO 看該追誰，專案成員看自己的工作和誰在等。</dd></div>
+        </dl>
+      </section>
+
+      <section aria-labelledby="limits-title">
+        <h2 id="limits-title">限制</h2>
+        <ul class="points">
+          <li>這是展示用網站，公司、人名、專案和金額全為虛構。</li>
+          <li>切換角色只是示範，不是真正的登入和權限管制。</li>
+          <li>只能查看，不能多人一起更新。正式使用還需要登入、資料庫和備份。</li>
+          <li>示範資料的日期會跟著今天移動，所以每天打開看到的狀況都相同。</li>
+        </ul>
+      </section>
+
+      <section aria-labelledby="made-title">
+        <h2 id="made-title">製作方式</h2>
+        <p>問題定義、燈號規則、優先順序和取捨由作者決定，程式與測試使用 AI 工具 Claude Code 協作完成。網站不需要伺服器，也沒有使用外部套件。超過 150 項自動測試會核對燈號、數字和各角色看得到的範圍。</p>
+      </section>
+    </div>
+  </main>
+</body>
+</html>

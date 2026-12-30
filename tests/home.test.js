@@ -127,7 +127,7 @@ test('只用相對路徑，不載入外部網站的內容', () => {
 });
 
 test('每一頁的程式用到的元素都存在於網頁或共用頁首中', () => {
-  for (const [page, script] of [['index.html', 'home.js'], ['projects.html', 'directory.js'], ['project.html', 'detail.js'], ['timeline.html', 'timeline-page.js'], ['tracking.html', 'tracking-page.js'], ['resources.html', 'resources-page.js'], ['report.html', 'report-page.js'], ['data.html', 'data-page.js']]) {
+  for (const [page, script] of [['index.html', 'home.js'], ['projects.html', 'directory.js'], ['project.html', 'detail.js'], ['timeline.html', 'timeline-page.js'], ['tracking.html', 'tracking-page.js'], ['resources.html', 'resources-page.js'], ['report.html', 'report-page.js'], ['data.html', 'data-page.js'], ['about.html', 'about-page.js']]) {
     const html = read(page) + renderHeader();
     assert.ok(html.includes(`src="js/${script}"`), page);
     for (const [, id] of (read(`js/${script}`) + read('js/app.js')).matchAll(/\$\('([^']+)'\)/g)) {

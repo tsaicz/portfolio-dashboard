@@ -18,7 +18,8 @@
 - 已完成（V2 Phase 6）：人力與預算 resources.html（計算在 js/resources.js）、週報 report.html（內容在 js/report.js，網頁、列印與純文字共用同一份結果，並沿用首頁的計算）、匯入與匯出 data.html（檢查規則在 js/import.js，匯出在 js/export.js）
 - 匯入：projects、wbs、weekly_progress、risks 四個 CSV 必填，data/v2 的檔案可省略，沒有使用者檔時只有一個看全部的視角。資料放在瀏覽器的 sessionStorage，關掉分頁就清除。匯入的資料沒有過去紀錄，所以不顯示燈號變化與上週比較
 - 完整資料只有高階主管與 PMO 視角可以下載；總表與追蹤清單依視角篩選
-- 下一步：V2 Phase 7 跨裝置測試與上線（GitHub Pages、作品說明）。上線前要先問使用者帳號、網站名稱、提交名稱，並取得公開的同意
+- 進行中（V2 Phase 7）：作品說明 about.html、README.md、上線前檢查 tests/release.test.js 已完成。9 頁在 Chrome 與 Edge、320 到 1240 寬度檢查過。還沒做：上傳 GitHub Pages、真正的手機、Safari、Firefox
+- 上線前要先問使用者：GitHub 帳號、儲存庫名稱、版本紀錄顯示的名字與信箱，並取得公開的同意
 - 版本紀錄（git）只在本機：main 是 V2 改版前的可用版本，v2 是目前進度。提交用的是代用名稱，上傳前要先問使用者想用的名稱
 - 尚未開始：GitHub 儲存庫、Google 登入
 
