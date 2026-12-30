@@ -19,9 +19,9 @@
 - 匯入：projects、wbs、weekly_progress、risks 四個 CSV 必填，data/v2 的檔案可省略，沒有使用者檔時只有一個看全部的視角。資料放在瀏覽器的 sessionStorage，關掉分頁就清除。匯入的資料沒有過去紀錄，所以不顯示燈號變化與上週比較
 - 完整資料只有高階主管與 PMO 視角可以下載；總表與追蹤清單依視角篩選
 - 進行中（V2 Phase 7）：作品說明 about.html、README.md、上線前檢查 tests/release.test.js 已完成。9 頁在 Chrome 與 Edge、320 到 1240 寬度檢查過。還沒做：上傳 GitHub Pages、真正的手機、Safari、Firefox
-- 上線前要先問使用者：GitHub 帳號、儲存庫名稱、版本紀錄顯示的名字與信箱，並取得公開的同意
-- 版本紀錄（git）只在本機：main 是 V2 改版前的可用版本，v2 是目前進度。提交用的是代用名稱，上傳前要先問使用者想用的名稱
-- 尚未開始：GitHub 儲存庫、Google 登入
+- 使用者 2026-12-30 同意公開整個專案，GitHub 帳號 tsaicz、儲存庫 portfolio-dashboard，預計網址 https://tsaicz.github.io/portfolio-dashboard/
+- 版本紀錄（git）：main 是上線版本，before-v2 是 V2 改版前的可用版本（只在本機）。提交名稱用 tsaicz 與 GitHub 隱藏信箱
+- 尚未開始：Google 登入
 
 ## 資料（data 資料夾）
 - projects.csv：專案。預算與預估完工花費可能空白，代表資料不全
